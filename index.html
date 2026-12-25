@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#107e71"><meta name="description" content="Bố trí nhà cửa, cây xanh và địa hình với bản đồ Petit Planet 3D."><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><title>Petit Planet · Bản bố trí 3D</title><!--PlanStudio--><link rel="icon" href="leaf.svg"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<body>
+<header class="row"><div class="brand row"><img src="leaf.svg" alt=""><strong>Petit Planet</strong></div><span class="divider"></span><button id="newMap" class="heyu-link" aria-label="Bản đồ mới">＋ Bản đồ mới</button><div class="end row">
+<button id="undo" title="Hoàn tác"><i i="Undo2"></i></button><button id="redo" title="Làm lại"><i i="Redo2"></i></button><button id="help" title="Hướng dẫn"><i i="CircleHelp"></i></button>
+<button id="files" class="soft" title="Dự án"><i i="FolderOpen"></i><span>Dự án</span></button><button id="save" class="primary" title="Lưu"><i i="Save"></i><span>Lưu</span></button></div></header>
+<main>
+<canvas id="world" aria-label="Bàn bố trí vật phẩm 3D"></canvas>
+<div id="modes" class="panel row"><button data-mode="iso" class="on"><i i="Layers"></i>2.5D</button><button data-mode="persp"><i i="Box"></i>3D</button><button id="land" title="Sông hồ và địa hình">Đất &amp; nước</button><button id="grid" title="Ô lưới"><i i="Grid3x3"></i></button></div>
+<button id="show" class="panel" title="Mở kho"><i i="PackageOpen"></i></button>
+<div id="zoomctl" class="panel"><button id="home" title="Về giữa"><i i="Scan"></i></button><button id="plus" title="Phóng to"><i i="Plus"></i></button><small id="zoom">100%</small><button id="minus" title="Thu nhỏ"><i i="Minus"></i></button></div>
+<div id="notice" role="status">Đang dựng khu vườn…</div>
+<div id="act" class="panel" hidden>
+<div class="row"><button id="ref" title="So với ảnh MuMu"><img id="miniSource" hidden alt="MuMu" referrerpolicy="no-referrer"><img id="mini" alt="3D"></button><div class="info"><button id="name" title="Xem chi tiết"></button><small id="spec"></small></div><button id="preview" title="Xem riêng và đối chiếu"><i i="ScanEye"></i></button><button id="cancel" title="Bỏ chọn"><i i="X"></i></button></div>
+<div id="edit" class="row"><button id="rot" title="Xoay 90°"><i i="RotateCw"></i>Xoay</button><button id="copy" title="Nhân bản"><i i="Copy"></i></button><button id="remove" title="Xóa"><i i="Trash2"></i></button><button class="primary" id="ok"><i i="Check"></i><span>Đặt</span></button></div>
+</div>
+<div id="earth" class="panel" hidden>
+<div class="row"><b>Địa hình</b><small id="altitude">Tầng −4 đến +8</small><button id="earthClose" title="Đóng địa hình"><i i="X"></i></button></div>
+<div class="terrainTools">
+<button data-tool="river">Sông</button><button data-tool="lake">Hồ</button><button data-tool="dirt">Đất</button><button data-tool="grass">Cỏ</button>
+<button class="on" data-tool="up">Nâng</button><button data-tool="down">Hạ</button><button data-tool="hill">Gò đất</button><button data-tool="flat">San bằng</button></div>
+<div class="row pen"><label for="brush">Cỡ cọ</label><select id="brush" aria-label="Cỡ cọ"><option value="1">1 × 1</option><option value="2">2 × 2</option><option value="3">3 × 3</option><option value="5">5 × 5</option><option value="7">7 × 7</option><option value="9">9 × 9</option></select><button data-tool="level">Đặt tầng</button><select id="height" aria-label="Tầng đích"><option value="-4">-4</option><option value="-3">-3</option><option value="-2">-2</option><option value="-1">-1</option><option value="0">+0</option><option value="1" selected>+1</option><option value="2">+2</option><option value="3">+3</option><option value="4">+4</option><option value="5">+5</option><option value="6">+6</option><option value="7">+7</option><option value="8">+8</option></select></div>
+<small id="earthHelp">Kéo để nâng đất. Giữ Alt để xoay.</small>
+</div>
+<div id="status"  class="panel">Mô hình ước tính · 16 × 16 ô</div>
+<div id="compare" class="panel" hidden><strong>MuMu</strong><img alt="Ảnh tham khảo" id="sourceImg" referrerpolicy="no-referrer"><a target="_blank" rel="noreferrer" id="sourceLink">Xem trên MuMu ↗</a><p id="measure"></p><button class="soft" id="download"><i i="Download"></i>GLB</button></div>
+</main>
+<aside class="panel" id="lib">
+<div class="row"><i i="PackageOpen"></i><h1>Kho MuMu</h1><b id="count">270</b><button id="tiles" title="Mở rộng kho"><i i="Maximize2"></i></button><button id="hide" title="Thu gọn"><i i="ChevronDown"></i></button></div>
+<div class="row" id="shelves"><button id="plants" class="on">Cây và hoa</button><button id="decor">Nội thất</button><button id="housing">Nhà ở</button></div><div class="row filters"><label class="row"><i i="Search"></i><input id="q" type="search" placeholder="Tìm tên, bộ hoặc mã…" autocomplete="off"></label><button id="filter" class="soft" title="Bộ lọc"><i i="SlidersHorizontal"></i></button></div>
+<div class="row" id="groups"></div>
+<div id="more" hidden><select id="type" aria-label="Nhóm nhỏ"><option value="">Mọi loại</option></select><select id="set" aria-label="Bộ nội thất"><option value="">Tất cả bộ</option></select>
+<select id="mode" aria-label="Nguồn"><option value="">Mọi nguồn</option><option value="main">Cẩm Nang</option><option value="event">Sự kiện</option><option value="gacha">Chỉ Gọi Thuyền</option><option value="outside">Ngoài Cẩm Nang</option></select>
+<select id="kind" aria-label="Mức chi tiết"><option value="">Mọi mẫu</option><option value="hand">Dựng riêng</option><option value="concept">Theo loại</option><option value="latest">Mới dựng · 222 món</option></select>
+<button id="clear">Xóa bộ lọc</button></div>
+<div id="list"></div>
+<div class="row tail"><small id="photoMode">Ảnh MuMu · trực tuyến</small><button id="online" aria-pressed="true">Hiện mẫu 3D</button></div>
+</aside>
+<dialog id="dialog"><div class="row"><h2></h2><button id="close" title="Đóng"><i i="X"></i></button></div><section></section></dialog>
+<input type="file" id="load" accept=".json" hidden>
+</body></html>
+
