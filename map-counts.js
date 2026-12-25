@@ -13,7 +13,7 @@ export function inventory(items,data,levels,surface,width){
 }
 export function summarize(records,height='',group='',search=''){
  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d')
- const terms=norm(search.trim()).split(/\s+/),map=new Map()
+ const terms=norm(search.trim()).split(/[^a-z0-9]+/).filter(Boolean),map=new Map()
  for(const p of records){
   if(height!==''&&p.h!==Number(height)||group&&p.group!==group)continue
   if(!map.has(p.id))map.set(p.id,{...p,count:0,at:new Map()})
@@ -23,7 +23,8 @@ export function summarize(records,height='',group='',search=''){
  }
  return [...map.values()].filter(r=>{
   const text=norm([r.name,r.code,r.sub,r.a?.en,r.a?.style].join(' '))
-  return terms.every(s=>text.includes(s))
+  const words=text.split(/[^a-z0-9]+/)
+  return terms.every(s=>words.some(word=>word.startsWith(s))||norm(String(r.code||'')).startsWith(s)||(/^\d+$/.test(s)&&String(r.code||'').includes(s)))
  }).sort((a,b)=>b.count-a.count||a.name?.localeCompare(b.name,'vi')||0)
 }
 export function countsCSV(rows){

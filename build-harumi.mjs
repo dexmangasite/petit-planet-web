@@ -305,6 +305,9 @@ function verify(map){
  const rows=summarize(inv.all)
  assert.equal(rows.reduce((sum,x)=>sum+x.count,0),records.length)
  assert.equal(summarize(inv.all,'','Nhà ở').length,5)
+ assert.equal(summarize(inv.all,'2','Nhà ở').length,4)
+ for(const q of ['đèn','den'])assert.equal(summarize(inv.all,'','',q).reduce((n,v)=>n+v.count,0),groups['Đèn'])
+ assert.equal(summarize(inv.all,'','','f5292').length,1)
  assert.equal(countsCSV(rows).split('\r\n').length,rows.length+1)
  console.log({groups,roads:paved.size,water:S.filter(wet).length,seats:meals.length,distinct:rows.length,heights:inv.heights.map(h=>[h,summarize(inv.all,String(h)).reduce((n,v)=>n+v.count,0)])})
 }
