@@ -1,6 +1,7 @@
 import {N,D} from './grid.js'
 import {slots,wet} from './terrain.js'
 
+/** @type {Record<string,[string,string,number,string,number,string]>} */
 export const grades={
  small:['Nhà tranh nhỏ','Small Cottage',5,'8 × 8 ô',1200,'Hoàn thành nhiệm vụ Ngôi nhà mới'],
  charming:['Nhà tranh quyến rũ','Charming Cottage',7,'10 × 10 ô',5000,'Hoàn thành nhiệm vụ Ngôi nhà lớn hơn'],

@@ -13,7 +13,7 @@ document.title='Nhà của Heyu · 19 × 26'
 document.body.className='hey'
 document.body.innerHTML=`
 <div id="hybar" class="row"><img src="leaf.svg" alt=""><div><strong>Nhà của Heyu</strong><small>19 × 26 ô · 4 tầng</small></div>
-<div class="row end"><button id="newMap" aria-label="Bản đồ mới">＋ Bản đồ mới</button>${btn('saveHeyu','Lưu bản đồ','Save','Lưu')}${btn('blueprints','Xem 14 ảnh mẫu','BookOpen','Bản vẽ')}${btn('shopping','Danh sách 112 món','PanelRight','Vật phẩm')}${btn('export','Tải mô hình và bản vẽ','ArrowDownToLine','Tải về')}</div></div>
+<div class="row end"><button id="newMap" aria-label="Bản đồ mới">＋ Bản đồ mới</button>${btn('saveHeyu','Lưu bản đồ','Save','Lưu')}${btn('blueprints','Xem 14 ảnh mẫu','BookOpen','Bản vẽ')}${btn('shopping','Danh sách 112 món','PanelRight','Vật phẩm · 112')}${btn('export','Tải mô hình và bản vẽ','ArrowDownToLine','Tải về')}</div></div>
 <div id="viewport"><canvas id="hy" aria-label="Công trình Nhà của Heyu"></canvas>
 <div id="hTools" class="row hcard">${btn('reset','Góc ảnh mẫu','Scan','Phối cảnh')}${btn('planView','Nhìn từ trên','Map','Mặt bằng')}${btn('gridView','Lưới nửa ô','Grid2x2')}${btn('treeView','Ẩn hoặc hiện cây','Trees')}</div>
 <div id="camTools" class="hcard">${btn('addZoom','Phóng to','Plus')}${btn('subZoom','Thu nhỏ','Minus')}${btn('orbitLeft','Xoay trái','RotateCcw')}${btn('orbitRight','Xoay phải','RotateCw')}</div>

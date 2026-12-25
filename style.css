@@ -291,3 +291,31 @@ body.editing #frameInfo,#earth:not([hidden])~#frameInfo{display:none}
 .sidePair>div{flex:1;background:#eff5f4;border-radius:15px;font-size:14px;padding:9px;font-weight:800}
 .sidePair img{display:block;object-fit:contain;width:100%;height:140px}
 @media(max-width:650px){.assetRows>div,.assetHeading{grid-template-columns:48px 48px 1fr 31px}.assetRows img{width:48px;height:53px}#tierBar{max-width:calc(100% - 69px)}#act.hasReference{width:calc(100% - 65px)}#act.hasReference #ref img{width:31px;height:31px}}
+
+#mapStock{background:#e4f6ef;color:#176452;gap:6px}
+#mapStock b,.cntTabs b{padding:1px 6px;border-radius:10px;background:#fff9;font-size:12px}
+#mapCounts{width:min(675px,95vw);padding:20px;overflow:hidden;border-radius:22px;max-height:92dvh}
+#mapCounts[open]{display:flex;flex-direction:column;gap:10px}
+#mapCounts small{display:block;font-size:12px;color:#5b747b}
+.cntHead,.cntMeta,.cntTabs,.cntTools,.cntList>div{display:flex;align-items:center;gap:8px}
+.cntHead,.cntMeta{justify-content:space-between}.cntHead button{background:#eef6f5;font-size:23px;height:33px}
+.cntTabs{flex-wrap:wrap;gap:5px}.cntTabs button{font-size:12px;gap:5px;background:#eff5f6;border-radius:10px;height:32px;padding:0 8px}
+.cntTabs button[aria-pressed=true]{background:#138c79;color:white}
+.cntTabs button[aria-pressed=true] b{color:#205d54;background:white}
+.cntTools>*{border:1px solid #d9e9e6;background:#f5faf9;padding:8px 10px;font-size:14px;border-radius:11px}
+.cntTools input{flex:1}.cntMeta b{font-size:14px}.cntMeta button{font-size:13px;height:29px;color:#146c60}
+.cntList{overflow-y:auto;min-height:0;max-height:49dvh;overscroll-behavior:contain;padding-right:3px}
+.cntList>div{border-top:1px solid #e5eeeb;padding:5px 0}.cntList img{width:56px;height:55px;background:#f2f6f6;border-radius:11px;object-fit:contain}
+.cntList .cntInfo{display:block;text-align:left;height:auto;min-height:46px;flex:1;padding:5px;font-size:14px;line-height:1.32}
+.cntList strong{font:800 17px nunito,sans-serif;color:#087260;font-variant-numeric:tabular-nums}.cntList .objectGo{width:34px;height:34px}
+.surfaceCount{background:linear-gradient(90deg,#d6f4e8 var(--fill),transparent var(--fill));padding:4px 8px!important}
+@media(max-width:920px){#mapStock span{display:none}}
+@media(max-width:680px){header:not(.shopView header) .brand strong,header #mapStock b{display:none}header .end{gap:1px}header .end button{padding:0 6px}}
+@media(max-width:480px){body:not(.shopView) header .brand{display:none}body:not(.shopView) header{padding:0 5px;gap:3px}header .end button{padding:0 5px}#mapCounts{padding:13px;gap:6px}#mapCounts h2{font-size:19px}.cntList img{width:43px;height:43px}.cntTabs button{font-size:11px;padding:0 6px}.cntList>div{gap:4px}}
+@media(max-height:550px){#mapCounts{overflow:auto}.cntList{flex:none;max-height:none}}
+
+.mapCard.harumi{background:#fff5f7;border-color:#f3ccd5}
+.mapCard.harumi .mapArt{background:linear-gradient(140deg,#fbdce6,#fff0c9)}
+#walkHarumi{max-width:123px;border:none;font-weight:800;font-size:13px;padding:7px 6px;color:#914564;border-radius:10px;background:#ffedf3;cursor:pointer}
+
+#mapCounts .cntTools select{width:auto;max-width:44%}

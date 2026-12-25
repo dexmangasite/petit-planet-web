@@ -1,3 +1,4 @@
+import {openCounts} from './map-counts.js'
 import {installation} from './install.js'
 import illusionn from './illusionn.json'
 import {sites,landmark,frost} from './illusionn-sites.js'
@@ -5,6 +6,7 @@ import {installAtlas} from './illusionn-atlas.js'
 import {homes,houseById,isHome,entry,entryCells,doorOK,blocksDoor,splitMap,readMap,heyuParts} from './housing.js'
 import {fromHeyu,thumbnails} from './home-view.js'
 import falls from './Tiem-ben-thac.json'
+import harumi from './Pho-Hoa-Harumi.json'
 import thanhkhe from './Vuon-Thanh-Khe.json'
 import {inspector,contextTarget} from './inspector.js'
 import {flat,hills,STEP,MIN,MAX,wet,floorY,paintStroke,slots,brushCells,joinCells} from './terrain.js'
@@ -26,7 +28,8 @@ const url=a=>a.preview?a.preview:a.id==='shop'?'shop-icon.svg':'thumbs/'+a.id+'.
 const decorGroups=['Tất cả','Ghế ngồi','Bàn và tủ','Ngoài trời','Thực vật','Đèn','Giường và tắm','Trang trí','Thiết bị','Tường và sàn','Khác']
 const plantsGroups=['Tất cả','Cây','Bụi','Cỏ và nấm','Hoa','Cây trồng','Vua']
 const query=new URLSearchParams(location.search)
-const preset={falls,thanhkhe,illusionn}[template]
+const preset={falls,thanhkhe,illusionn,harumi}[template]
+const presetTitle={harumi:'Phố hoa Harumi',thanhkhe:'Vườn Thanh Khê',illusionn:'illusionn',falls:'Tiệm bên thác'}[template]
 if(preset)setSize(preset.width,preset.depth)
 if(template==='empty'&&sizeOK(+query.get('w'))&&sizeOK(+query.get('d')))setSize(+query.get('w'),+query.get('d'))
 let surface=flat()
@@ -42,6 +45,8 @@ for(const a of homes)data.set(a.id,a)
 let totals=new Map()
 function quantities(){
  totals=new Map()
+ $('mapStock').disabled=false
+ $('mapStock').querySelector('b').textContent=items.length.toLocaleString('vi-VN')
  for(const p of items)totals.set(p.id,(totals.get(p.id)||0)+1)
  for(const card of list.querySelectorAll('.item'))badge(card)
 }
@@ -153,7 +158,7 @@ function clearCut(){
 }
 async function draw(){
  refreshFrame?.();quantities()
- clearCut();v.relief.fill(levels,surface,v.grid);$('status').textContent=(preset?(template==='illusionn'?'illusionn':template==='thanhkhe'?'Vườn Thanh Khê':'Tiệm bên thác')+' · ':'')+sizeLabel()
+ clearCut();v.relief.fill(levels,surface,v.grid);$('status').textContent=(preset?(presetTitle)+' · ':'')+sizeLabel()
  let token=++lastToken
  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length
  let chunks=await Promise.all(items.map(p=>model(p.id,p)))
@@ -487,13 +492,29 @@ bind('save',()=>{
  try{localStorage.setItem(key,JSON.stringify(saveState()));notice('Đã lưu trên trình duyệt này')}
  catch{notice('Không đủ chỗ lưu. Hãy xuất JSON.')}
 })
+function showCounts(){
+ openCounts({items,data,levels,surface,width:N,grounds,url,download,
+  details:(a,i)=>inspect.details(infoFor(a,i)),
+  focus:p=>{
+   if(v.solo)exitPreview()
+   if(earth)setEarth(false)
+   cancel();clearCut()
+   const [w,h]=dims(p)
+   v.target.set(p.x+w/2-N/2,yOf(p)+.58,p.z+h/2-D/2)
+   v.zoom=Math.max(N,D)/16*Math.min(1.75,7/Math.max(w,h));v.az=.13;v.el=.65;v.draw()
+   notice(data.get(p.id).vi+' · X '+(p.x+1)+' · Y '+(p.z+1))
+  }
+ })
+}
+bind('mapStock',showCounts)
 bind('files',()=>{
  dialog('Bản bố trí')
  option('Bản đồ mới',openMaps)
+ option('Vật phẩm trên bản đồ',showCounts)
  installation(option,dialog)
  if(preset)option('Khôi phục mẫu gốc',()=>{update(readMap(preset),preset.levels,preset.surface,preset.width,preset.depth,{x:0,z:0});v.home()})
  option('Đặt Tiệm tạp hóa phố cũ · 4 × 4 ô',()=>pick(shopItem))
- option('Xuất bố trí JSON',()=>download(template==='illusionn'?'illusionn.json':template==='thanhkhe'?'Vuon-Thanh-Khe.json':template==='falls'?'Tiem-ben-thac.json':'bo-tri.json',new Blob([JSON.stringify(saveState(),null,2)],{type:'application/json'})))
+ option('Xuất bố trí JSON',()=>download(template==='harumi'?'Pho-Hoa-Harumi.json':template==='illusionn'?'illusionn.json':template==='thanhkhe'?'Vuon-Thanh-Khe.json':template==='falls'?'Tiem-ben-thac.json':'bo-tri.json',new Blob([JSON.stringify(saveState(),null,2)],{type:'application/json'})))
  option('Mở bố trí JSON',()=>$('load').click())
  option('Tải danh mục MuMu',()=>download('mumu-1376.json','catalog.json'))
  option('Chụp mô hình PNG',()=>{v.render();canvas.toBlob(b=>download('bo-tri.png',b))})
@@ -550,7 +571,7 @@ function unpack(x){
 async function start(){
  v=new View(canvas,s=>$('zoom').textContent=s)
  v.defaultMap=template
- if(preset)document.title=template==='illusionn'?'illusionn':template==='falls'?'Tiệm bên thác':'Vườn Thanh Khê'
+ if(preset)document.title=presetTitle
  rows=await fetch('catalog.json').then(r=>r.json())
  $('kind').add(new Option('Đã dựng lại','revised'))
  $('kind').add(new Option('Thực vật','bot'))
@@ -571,13 +592,14 @@ async function start(){
  if(saved){origin=saved.origin||origin;setSize(saved.width,saved.depth);surface=saved.surface;v.home()}
  levels=saved?.levels||(template==='empty'?flat():hills());items=saved?.items||(template==='empty'?[]:initial())
  initMaps()
- if(template==='thanhkhe'||template==='illusionn')setupCourtyard()
+ if(['thanhkhe','illusionn','harumi'].includes(template))setupCourtyard()
  if(!validate(items))throw Error('Mẫu đang có vật phẩm chồng ô')
  await draw()
  if(items.some(isHome))homePreviews()
  notice('')
  const preview=rows.find(a=>a.key===query.get('preview'))
  if(preview){await pick(preview);if(ghost)compare()}
+ else if(query.has('counts')&&!query.has('new'))showCounts()
 }
 start().catch(e=>{console.error(e);notice('Không thể mở cảnh. '+e.message,0)})
 
@@ -644,6 +666,19 @@ function setupCourtyard(){
  v.home();notice('Đã mở rộng. Nhấn Lưu để giữ thay đổi.')
  })
  }else $('world').parentNode.append(bar)
+ if(template==='harumi'){
+ const select=document.createElement('select')
+ select.id='walkHarumi';select.setAttribute('aria-label','Tham quan Phố hoa Harumi')
+ const stops=[['Tham quan'],['Vườn trà',16,8,4],['Nhà chính',31,9,4],['Manna',6,27,2],['Yunguo',18,27,2],['Café',32,28,2],['Harpeno',44,27,2],['Tika',56,27,2],['Kênh hoa',32,49,0],['Vườn hoa',13,58,0],['Nông trại',53,58,0]]
+ stops.forEach(([name],i)=>select.add(new Option(name,i)))
+ select.onchange=()=>{
+ const [,x,z,h]=stops[+select.value]
+ if(x===undefined)return
+ clearCut();v.target.set(x+.5-N/2,h*STEP+.68,z+.5-D/2);v.az=.18;v.el=.69;v.zoom=5.34;v.draw()
+ select.value='0'
+ }
+ bar.querySelector('#yardView').replaceWith(select)
+ }
  $('grid').title='Lưới nửa ô'
  for(const b of bar.querySelectorAll('[data-cap]'))b.onclick=()=>{
  cap=b.dataset.cap==='all'?null:+b.dataset.cap

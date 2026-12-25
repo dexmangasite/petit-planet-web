@@ -4,6 +4,16 @@
 
 Công cụ bố trí 3D do người hâm mộ xây dựng. Các mô hình dùng để ước tính bố cục. Mở **Dự án → Cài ứng dụng** để thêm vào thiết bị. Cần kết nối mạng để nạp tài nguyên lần đầu và xem ảnh MuMu. Bản lưu ở địa chỉ localhost và trang GitHub Pages tách biệt. Dùng **Dự án → Xuất bố trí JSON** trên máy cũ, sau đó **Mở bố trí JSON** ở web mới.
 
+## [Phố hoa Harumi](https://dexmangasite.github.io/petit-planet-web/?map=harumi)
+
+Chọn **Bản đồ mới → Phố hoa Harumi** để tạo một bản riêng. Trên lưới 64 × 64, đường từ cổng nam đi qua vườn hoa, nông trại, kênh nước, sân café và bốn nhà hàng xóm đến nhà chính. Mở **Tham quan** để đến từng sân. Hai hồ trên đồi nằm cạnh vườn trà và đình nhỏ.
+
+[Thống kê vật phẩm](https://dexmangasite.github.io/petit-planet-web/?map=harumi&counts) ban đầu gồm 5 nhà và 812 món. Chọn **Vật phẩm** trên thanh công cụ để tìm theo tên, lọc theo nhóm hoặc cao độ và xuất CSV. Bấm tên để xem tọa độ hoặc bấm ↗ để đến vị trí. Số ô mặt nền được tính riêng. Thống kê chỉ gồm những món đã đặt, kể cả khi đang ẩn cây hoặc tầng.
+
+Bản đồ dùng các cao độ 0, 2 và 4. Mỗi bậc thang nối hai mức cách nhau 2 đơn vị. Khi kiểm tra đường đi, vật phẩm có diện tích chiếm chỗ được coi là vật cản, trừ cầu và cầu thang. Dùng `node build-harumi.mjs --check` để kiểm tra bản lưu. Bỏ `--check` để tạo lại riêng `Pho-Hoa-Harumi.json`.
+
+Chạy `npm ci`, `npm run build`, `npm run lint`, `npm run typecheck` và `npm test`. ESLint kiểm tra mã nguồn JS. TypeScript kiểm tra mã JS của trình tạo Harumi, thống kê và đăng ký bản đồ cùng các phụ thuộc được nhập.
+
 ## Chạy trên máy
 
 Giải nén cả thư mục. Trên máy đã cài Node.js, nhấp đúp **Mo web.cmd**. Giữ cửa sổ máy chủ mở. Mở [Bản đồ mới](http://127.0.0.1:4783/?new) hoặc dùng nút trên cùng. Mỗi lần chọn mẫu sẽ mở một bản mới ở thẻ khác. Nhấn **Lưu** để đưa bản mới vào mục **Bản đã lưu trên máy** của trình duyệt đó.

@@ -1,2 +1,23 @@
-{"name":"pp-plan","private":true,"version":"1.0.0","type":"module","scripts":{"build":"esbuild entry.js --bundle --minify --outfile=app.js","start":"node server.cjs","test":"node check.mjs"},"dependencies":{"lucide":"0.468.0","three":"0.180.0"},"devDependencies":{"esbuild":"0.28.2"}}
-
+{
+  "name": "pp-plan",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --minify --outfile=app.js",
+    "start": "node server.cjs",
+    "test": "node check.mjs && node build-harumi.mjs --check",
+    "lint": "eslint .",
+    "typecheck": "tsc -p jsconfig.json"
+  },
+  "dependencies": {
+    "lucide": "0.468.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "esbuild": "0.28.2",
+    "eslint": "^9.39.5",
+    "typescript": "^5.9.3"
+  }
+}
