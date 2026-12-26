@@ -20,14 +20,15 @@ function exterior(geo,resident){
  return g
 }
 export async function fromHeyu(loader,a,p){
- if(isHome(p)&&designs[p.resident]?.[7]!==0)return cottage(a)
+ const original=p.id==='house-heyu'&&p.style==='heyu'
+ if(isHome(p)&&!original&&designs[p.resident]?.[7]!==0)return cottage(a)
  if(!source)source=loader.loadAsync('models/heyu.glb').then(r=>r.scene.children[0]).catch(e=>{source=null;throw e})
  const scene=await source
  const raw=isHome(p)?scene.getObjectByName('T3_house'):scene.children.find(m=>m.userData.code===heyuParts[a.key])
  if(!raw)throw Error('Không tìm thấy '+a.vi)
  const m=raw.clone(false)
  m.position.set(0,0,0);m.rotation.set(0,0,0)
- if(isHome(p))m.geometry=exterior(m.geometry,p.resident)
+ if(isHome(p)&&!original)m.geometry=exterior(m.geometry,p.resident)
  const size=new T.Box3().setFromObject(m,true).getSize(new T.Vector3())
  m.scale.setScalar(Math.min(1,a.dims[0]/size.x,a.dims[1]/size.z))
  return m

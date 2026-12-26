@@ -3,7 +3,7 @@ const port=Number(process.env.PORT||4783)
 const mime={webmanifest:'application/manifest+json',png:'image/png',html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',glb:'model/gltf-binary',woff2:'font/woff2',json:'application/json',webp:'image/webp',csv:'text/csv',svg:'image/svg+xml',txt:'text/plain; charset=utf-8'}
 const server=http.createServer((req,res)=>{
  let file=req.url.split('?')[0].slice(1)||'index.html'
- if(!/^(index\.html|illusionn\.png|app\.webmanifest|worker\.js|icon-(?:180|192|512)\.png|illusionn\.json|Pho-Hoa-Harumi\.json|app\.js|(?:style|inspector)\.css|[a-z-]+\.svg|(?:inventory|manifest|catalog|items)\.json|blocks\.csv|(?:models|fonts|thumbs)\/[a-zA-Z0-9_.-]+\.(?:glb|woff2|webp|txt))$/.test(file)||!['GET','HEAD'].includes(req.method)){res.writeHead(404);res.end();return}
+ if(!/^(index\.html|illusionn\.png|app\.webmanifest|worker\.js|icon-(?:180|192|512)\.png|illusionn\.json|Pho-Hoa-Harumi\.json|Thanh-Khe-Biet-Vien-Heyu\.json|app\.js|(?:style|inspector)\.css|[a-z-]+\.svg|(?:inventory|manifest|catalog|items)\.json|blocks\.csv|(?:models|fonts|thumbs)\/[a-zA-Z0-9_.-]+\.(?:glb|woff2|webp|txt))$/.test(file)||!['GET','HEAD'].includes(req.method)){res.writeHead(404);res.end();return}
  const dest=path.join(__dirname,file)
  fs.stat(dest,(e,s)=>{
   if(e||!s.isFile()){res.writeHead(404);res.end();return}

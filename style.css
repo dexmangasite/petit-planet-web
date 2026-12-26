@@ -314,6 +314,13 @@ body.editing #frameInfo,#earth:not([hidden])~#frameInfo{display:none}
 @media(max-width:480px){body:not(.shopView) header .brand{display:none}body:not(.shopView) header{padding:0 5px;gap:3px}header .end button{padding:0 5px}#mapCounts{padding:13px;gap:6px}#mapCounts h2{font-size:19px}.cntList img{width:43px;height:43px}.cntTabs button{font-size:11px;padding:0 6px}.cntList>div{gap:4px}}
 @media(max-height:550px){#mapCounts{overflow:auto}.cntList{flex:none;max-height:none}}
 
+.mapCard.bietvien{background:#eff9f4;border-color:#b7e0cf}
+.mapCard.bietvien .mapArt{background:linear-gradient(145deg,#fff3c8,#bee7da)}
+.mapCard.bietvien strong{color:#196a58;font-size:18px}
+#tierBar.villa{width:max-content;gap:3px}
+#tierBar.villa button{padding-inline:8px;flex:none}
+@media(max-width:1100px){#tierBar.villa button{padding-inline:5px}}
+#tierBar.villa #walkHarumi{background:#e5f5e9;color:#186551;max-width:117px}
 .mapCard.harumi{background:#fff5f7;border-color:#f3ccd5}
 .mapCard.harumi .mapArt{background:linear-gradient(140deg,#fbdce6,#fff0c9)}
 #walkHarumi{max-width:123px;border:none;font-weight:800;font-size:13px;padding:7px 6px;color:#914564;border-radius:10px;background:#ffedf3;cursor:pointer}

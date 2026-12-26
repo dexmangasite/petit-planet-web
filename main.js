@@ -6,6 +6,7 @@ import {installAtlas} from './illusionn-atlas.js'
 import {homes,houseById,isHome,entry,entryCells,doorOK,blocksDoor,splitMap,readMap,heyuParts} from './housing.js'
 import {fromHeyu,thumbnails} from './home-view.js'
 import falls from './Tiem-ben-thac.json'
+import bietvien from './Thanh-Khe-Biet-Vien-Heyu.json'
 import harumi from './Pho-Hoa-Harumi.json'
 import thanhkhe from './Vuon-Thanh-Khe.json'
 import {inspector,contextTarget} from './inspector.js'
@@ -28,8 +29,8 @@ const url=a=>a.preview?a.preview:a.id==='shop'?'shop-icon.svg':'thumbs/'+a.id+'.
 const decorGroups=['Tất cả','Ghế ngồi','Bàn và tủ','Ngoài trời','Thực vật','Đèn','Giường và tắm','Trang trí','Thiết bị','Tường và sàn','Khác']
 const plantsGroups=['Tất cả','Cây','Bụi','Cỏ và nấm','Hoa','Cây trồng','Vua']
 const query=new URLSearchParams(location.search)
-const preset={falls,thanhkhe,illusionn,harumi}[template]
-const presetTitle={harumi:'Phố hoa Harumi',thanhkhe:'Vườn Thanh Khê',illusionn:'illusionn',falls:'Tiệm bên thác'}[template]
+const preset={falls,thanhkhe,illusionn,harumi,bietvien}[template]
+const presetTitle={bietvien:'Thanh Khê · Biệt viện Heyu',harumi:'Phố hoa Harumi',thanhkhe:'Vườn Thanh Khê',illusionn:'illusionn',falls:'Tiệm bên thác'}[template]
 if(preset)setSize(preset.width,preset.depth)
 if(template==='empty'&&sizeOK(+query.get('w'))&&sizeOK(+query.get('d')))setSize(+query.get('w'),+query.get('d'))
 let surface=flat()
@@ -98,7 +99,7 @@ async function model(id,p=data.get(id)){
  const a=data.get(id),custom=isHome(p)||!a.revision&&p.style==='heyu'&&heyuParts[a.key]!==undefined
  const winter=template==='illusionn'||items.some(q=>q.id==='ill-hall')
  const local=a.site
- const modelKey=local?'landmark:'+id:winter&&a.group==='Cây'?'snow:'+id:custom?'scene:'+id:id
+ const modelKey=id==='house-heyu'&&p.style==='heyu'?'scene:heyu-original':local?'landmark:'+id:winter&&a.group==='Cây'?'snow:'+id:custom?'scene:'+id:id
  if(!models.has(modelKey)){
  models.set(modelKey,(local?Promise.resolve({scene:landmark(a)}):custom?fromHeyu(loader,a,p).then(scene=>({scene})):loader.loadAsync('models/'+id+'.glb?v=8')).then(({scene})=>{
  const box=new T.Box3().setFromObject(scene,true),center=box.getCenter(new T.Vector3())
@@ -514,7 +515,7 @@ bind('files',()=>{
  installation(option,dialog)
  if(preset)option('Khôi phục mẫu gốc',()=>{update(readMap(preset),preset.levels,preset.surface,preset.width,preset.depth,{x:0,z:0});v.home()})
  option('Đặt Tiệm tạp hóa phố cũ · 4 × 4 ô',()=>pick(shopItem))
- option('Xuất bố trí JSON',()=>download(template==='harumi'?'Pho-Hoa-Harumi.json':template==='illusionn'?'illusionn.json':template==='thanhkhe'?'Vuon-Thanh-Khe.json':template==='falls'?'Tiem-ben-thac.json':'bo-tri.json',new Blob([JSON.stringify(saveState(),null,2)],{type:'application/json'})))
+ option('Xuất bố trí JSON',()=>download(template==='bietvien'?'Thanh-Khe-Biet-Vien-Heyu.json':template==='harumi'?'Pho-Hoa-Harumi.json':template==='illusionn'?'illusionn.json':template==='thanhkhe'?'Vuon-Thanh-Khe.json':template==='falls'?'Tiem-ben-thac.json':'bo-tri.json',new Blob([JSON.stringify(saveState(),null,2)],{type:'application/json'})))
  option('Mở bố trí JSON',()=>$('load').click())
  option('Tải danh mục MuMu',()=>download('mumu-1376.json','catalog.json'))
  option('Chụp mô hình PNG',()=>{v.render();canvas.toBlob(b=>download('bo-tri.png',b))})
@@ -592,7 +593,7 @@ async function start(){
  if(saved){origin=saved.origin||origin;setSize(saved.width,saved.depth);surface=saved.surface;v.home()}
  levels=saved?.levels||(template==='empty'?flat():hills());items=saved?.items||(template==='empty'?[]:initial())
  initMaps()
- if(['thanhkhe','illusionn','harumi'].includes(template))setupCourtyard()
+ if(['thanhkhe','illusionn','harumi','bietvien'].includes(template))setupCourtyard()
  if(!validate(items))throw Error('Mẫu đang có vật phẩm chồng ô')
  await draw()
  if(items.some(isHome))homePreviews()
@@ -666,15 +667,20 @@ function setupCourtyard(){
  v.home();notice('Đã mở rộng. Nhấn Lưu để giữ thay đổi.')
  })
  }else $('world').parentNode.append(bar)
- if(template==='harumi'){
+ const villa=template==='bietvien'
+ if(villa||template==='harumi'){
+ if(villa){
+  bar.classList.add('villa')
+  bar.querySelector('#yardView').insertAdjacentHTML('beforebegin','<button data-cap="6">Tầng 4</button><button data-cap="8">Tầng 5</button>')
+ }
  const select=document.createElement('select')
- select.id='walkHarumi';select.setAttribute('aria-label','Tham quan Phố hoa Harumi')
- const stops=[['Tham quan'],['Vườn trà',16,8,4],['Nhà chính',31,9,4],['Manna',6,27,2],['Yunguo',18,27,2],['Café',32,28,2],['Harpeno',44,27,2],['Tika',56,27,2],['Kênh hoa',32,49,0],['Vườn hoa',13,58,0],['Nông trại',53,58,0]]
+ select.id='walkHarumi';select.setAttribute('aria-label','Tham quan '+presetTitle)
+ const stops=villa?[['Tham quan'],['Biệt viện Heyu',54,13,4,2.95],['Nhà Heyu',56,8,6],['Thác đôi',50,16,4],['Sân đình',59,15,4],['Cầu gỗ',53,23,2],['Nhà chính',31,9,4],['Hiên sách',18,33,2],['Bàn cờ',47,33,2],['Chợ nhỏ',58,33,2],['Đình giữa hồ',31,48,0],['Trà hoa',7,59,0],['Vườn Tika',49,60,0]]:[['Tham quan'],['Vườn trà',16,8,4],['Nhà chính',31,9,4],['Manna',6,27,2],['Yunguo',18,27,2],['Café',32,28,2],['Harpeno',44,27,2],['Tika',56,27,2],['Kênh hoa',32,49,0],['Vườn hoa',13,58,0],['Nông trại',53,58,0]]
  stops.forEach(([name],i)=>select.add(new Option(name,i)))
  select.onchange=()=>{
- const [,x,z,h]=stops[+select.value]
+ const [,x,z,h,zoom]=stops[+select.value]
  if(x===undefined)return
- clearCut();v.target.set(x+.5-N/2,h*STEP+.68,z+.5-D/2);v.az=.18;v.el=.69;v.zoom=5.34;v.draw()
+ clearCut();v.target.set(x+.5-N/2,h*STEP+.68,z+.5-D/2);v.az=villa ? .05 : .18;v.el=zoom ? .83 : .69;v.zoom=zoom||5.34;v.draw()
  select.value='0'
  }
  bar.querySelector('#yardView').replaceWith(select)
