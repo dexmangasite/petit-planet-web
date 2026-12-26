@@ -1,7 +1,7 @@
 // Keep each GitHub Pages project in its own cache.
 const root = self.registration.scope
 const prefix = 'pp-maps:' + root + ':'
-const version = prefix + '3'
+const version = prefix + '4'
 const shell = ['index.html','app.js','style.css','inspector.css','leaf.svg','sky.svg','app.webmanifest',
   'icon-192.png','icon-512.png','catalog.json','falls-icon.svg','heyu-icon.svg','illusionn-icon.svg','shop-icon.svg','thanhkhe-icon.svg']
 self.addEventListener('install',e=>e.waitUntil((async()=>{

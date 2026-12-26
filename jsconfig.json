@@ -1,4 +1,4 @@
 {
  "compilerOptions": {"maxNodeModuleJsDepth":0,"target":"ES2022","module":"NodeNext","allowJs":true,"checkJs":true,"noEmit":true,"skipLibCheck":true,"types":["node"]},
- "include":["build-bietvien.mjs","build-harumi.mjs","map-counts.js","maps.js"]
+ "include":["build-glenn.mjs","glenn.js","build-bietvien.mjs","build-harumi.mjs","map-counts.js","maps.js"]
 }

@@ -50,6 +50,7 @@ export class View{
  if(!this.solo&&this.defaultMap==="illusionn"){this.az=0;this.el=1.11;this.zoom=Math.min(1.51,1.17*Math.max(N,D)/D);this.target=vec(0,1,-1)}
  if(!this.solo&&N===64&&D===64){
  if(this.defaultMap==='falls'){this.az=.924;this.el=.34;this.zoom=3.9}
+ if(this.defaultMap==='glenn'){this.az=.035;this.el=.915;this.zoom=1.18;this.target=vec(0,1.6,0)}
  if(this.defaultMap==='bietvien'){this.az=.04;this.el=.91;this.zoom=1.32;this.target=vec(0,1.9,0)}
  if(this.defaultMap==='harumi'){this.az=.048;this.el=.91;this.zoom=1.35;this.target=vec(0,1.45,0)}
  if(this.defaultMap==='thanhkhe'){this.az=.085;this.el=.92;this.zoom=1.31;this.target=vec(0,1.3,0)}

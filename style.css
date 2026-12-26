@@ -314,6 +314,26 @@ body.editing #frameInfo,#earth:not([hidden])~#frameInfo{display:none}
 @media(max-width:480px){body:not(.shopView) header .brand{display:none}body:not(.shopView) header{padding:0 5px;gap:3px}header .end button{padding:0 5px}#mapCounts{padding:13px;gap:6px}#mapCounts h2{font-size:19px}.cntList img{width:43px;height:43px}.cntTabs button{font-size:11px;padding:0 6px}.cntList>div{gap:4px}}
 @media(max-height:550px){#mapCounts{overflow:auto}.cntList{flex:none;max-height:none}}
 
+.mapCard.glenn{background:#fff9e9;border-color:#f5d299}
+.mapCard.glenn .mapArt{background:linear-gradient(145deg,#ffe3b7,#ffeec5)}
+.mapCard.glenn strong{color:#875527}
+#tierBar.market{width:max-content;gap:2px}
+#tierBar.market button{padding-inline:8px;flex:none}
+#tierBar #glennOpen{background:#ffe4ab;color:#754922}
+#tierBar #glennOpen:hover{background:#ffd58d}
+#tierBar.market #walkHarumi{background:#e8f5ee;color:#156653}
+#glennBill{width:min(640px,95vw);max-height:91dvh;border-radius:22px}
+#glennBill[open]{display:flex;flex-direction:column;gap:10px}
+#glennBill h2{margin:0;font-size:21px}
+#glennBill small{display:block;font-size:12px;color:#577078}
+#glennBill .cntInfo{font-weight:800}
+#glennBill .cntInfo small{font-weight:600}
+#glennBill .cntList strong{font-size:13px;text-align:right;max-width:31%}
+#glennBill small a{background:transparent;display:inline;color:#007863;padding:0;text-decoration:underline}
+.gbSum{display:flex;align-items:center;justify-content:space-between;background:#fff3da;border-radius:14px;padding:12px 16px;color:#774419;font-size:14px;font-weight:800}
+.gbSum strong{display:block;font-size:22px}
+@media(max-width:540px){#glennBill{padding:13px}#glennBill .cntList img{width:39px;height:42px}#glennBill .cntInfo{font-size:12px}.gbSum strong{font-size:17px}}
+@media(max-height:570px){#glennBill .cntList{flex:none;max-height:none}}
 .mapCard.bietvien{background:#eff9f4;border-color:#b7e0cf}
 .mapCard.bietvien .mapArt{background:linear-gradient(145deg,#fff3c8,#bee7da)}
 .mapCard.bietvien strong{color:#196a58;font-size:18px}

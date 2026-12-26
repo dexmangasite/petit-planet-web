@@ -1,10 +1,10 @@
 import {sizeOK,sizeLabel} from './grid.js'
 const q=new URLSearchParams(location.search)
-export const template=q.has('heyu')?'heyu':['falls','thanhkhe','illusionn','harumi','bietvien'].includes(q.get('map'))?q.get('map'):q.get('map')==='shop'?'shop':q.get('map')==='empty'?'empty':'garden'
+export const template=q.has('heyu')?'heyu':['falls','thanhkhe','illusionn','harumi','bietvien','glenn'].includes(q.get('map'))?q.get('map'):q.get('map')==='shop'?'shop':q.get('map')==='empty'?'empty':'garden'
 const id=q.get('id')||'',valid=/^[a-z0-9-]{6,64}$/.test(id)
-const types={bietvien:['Thanh Khê · Biệt viện Heyu','64 × 64 ô · 5 cao độ · 5 nhà','Thác đôi, hiên sách, vườn quả và chợ trà'],harumi:['Phố hoa Harumi','64 × 64 ô · 3 cao độ · 5 nhà','Vườn trà, café và kênh hoa Nhật Bản'],illusionn:['illusionn','168 × 90 ô · Lưới ước tính','Bến sao, quảng trường và vườn tuyết'],heyu:['Nhà Heyu','19 × 26 ô · 4 tầng · 112 món','Mái lá, hồ nước và sân đình'],falls:['Tiệm bên thác','64 × 64 · 4.096 ô','Suối bậc thang, hồ và tiệm phố cũ'],thanhkhe:['Vườn Thanh Khê','64 × 64 · 3 cao độ','Sân viện, xóm nhỏ và vườn ven hồ'],shop:['Tiệm tạp hóa phố cũ','Mô hình 4 × 4 ô · 17 món','Quầy kính, máy bán hàng và TV'],garden:['Vườn mẫu','16 × 16 ô · 155 vị trí','Đồi cây, vườn hoa và lối đi'],empty:['Đảo trống','16 × 16 ô · Mặt đất phẳng','Bắt đầu từ ô đất đầu tiên']}
+const types={glenn:['Bến Hoa Mộc','64 × 64 ô · 3 cao độ · 5 nhà','Chợ ven suối · Mua ở Glenn và tự chế'],bietvien:['Thanh Khê · Biệt viện Heyu','64 × 64 ô · 5 cao độ · 5 nhà','Thác đôi, hiên sách, vườn quả và chợ trà'],harumi:['Phố hoa Harumi','64 × 64 ô · 3 cao độ · 5 nhà','Vườn trà, café và kênh hoa Nhật Bản'],illusionn:['illusionn','168 × 90 ô · Lưới ước tính','Bến sao, quảng trường và vườn tuyết'],heyu:['Nhà Heyu','19 × 26 ô · 4 tầng · 112 món','Mái lá, hồ nước và sân đình'],falls:['Tiệm bên thác','64 × 64 · 4.096 ô','Suối bậc thang, hồ và tiệm phố cũ'],thanhkhe:['Vườn Thanh Khê','64 × 64 · 3 cao độ','Sân viện, xóm nhỏ và vườn ven hồ'],shop:['Tiệm tạp hóa phố cũ','Mô hình 4 × 4 ô · 17 món','Quầy kính, máy bán hàng và TV'],garden:['Vườn mẫu','16 × 16 ô · 155 vị trí','Đồi cây, vườn hoa và lối đi'],empty:['Đảo trống','16 × 16 ô · Mặt đất phẳng','Bắt đầu từ ô đất đầu tiên']}
 const prefix='mapstudio-v1-'
-export const mapKey=valid?prefix+template+'-'+id:['falls','thanhkhe','illusionn','harumi','bietvien'].includes(template)?template+'-layout-v1':template==='heyu'?'heyu-layout-v1':template==='shop'?'shop-layout-v1':template==='empty'?'empty-layout-v1':'petit-mumu-plan-v1'
+export const mapKey=valid?prefix+template+'-'+id:['falls','thanhkhe','illusionn','harumi','bietvien','glenn'].includes(template)?template+'-layout-v1':template==='heyu'?'heyu-layout-v1':template==='shop'?'shop-layout-v1':template==='empty'?'empty-layout-v1':'petit-mumu-plan-v1'
 function url(type,suffix,w=16,d=16){return (type==='heyu'?'?heyu':'?map='+type)+(suffix?'&id='+suffix:'')+(type==='empty'?'&w='+w+'&d='+d:'')}
 const date=i=>new Date(parseInt(i.split('-')[0],36)).toLocaleString('vi-VN')
 function launch(href){
@@ -25,7 +25,7 @@ export function openMaps(){
  if(type==='empty')continue
  const b=document.createElement('button')
  b.className='mapCard '+type;b.setAttribute('aria-label',title)
- const img=type==='bietvien'?'mu-f4505-moonlit-crane-plum-pavilion':type==='harumi'?'bot-hexian-flower-tree':type==='empty'?'garden-stone-path':type==='garden'?'mu-f4387-starry-moment-clockhouse':'bot-ginkgo'
+ const img=type==='glenn'?'bountiful-harvest-cart':type==='bietvien'?'mu-f4505-moonlit-crane-plum-pavilion':type==='harumi'?'bot-hexian-flower-tree':type==='empty'?'garden-stone-path':type==='garden'?'mu-f4387-starry-moment-clockhouse':'bot-ginkgo'
  b.innerHTML='<div class="mapArt"><img src="thumbs/'+img+'.webp" alt=""></div><div><strong>'+title+'</strong><small>'+details+'</small><small>'+note+'</small></div><b>↗</b>'
  b.onclick=()=>{d.close();launch(url(type,Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9)))}
  if(['heyu','shop','falls','thanhkhe','illusionn'].includes(type))b.querySelector('img').src=type+'-icon.svg'
@@ -33,7 +33,7 @@ export function openMaps(){
  }
  const recent=d.querySelector('#recents')
  try{
- const keys=Object.keys(localStorage).filter(k=>/^mapstudio-v1-(heyu|empty|garden|shop|thanhkhe|falls|illusionn|harumi|bietvien)-[a-z0-9]+-[a-z0-9]+$/.test(k)).map(k=>k.slice(prefix.length)).sort((a,b)=>b.split('-')[1].localeCompare(a.split('-')[1]))
+ const keys=Object.keys(localStorage).filter(k=>/^mapstudio-v1-(heyu|empty|garden|shop|thanhkhe|falls|illusionn|harumi|bietvien|glenn)-[a-z0-9]+-[a-z0-9]+$/.test(k)).map(k=>k.slice(prefix.length)).sort((a,b)=>b.split('-')[1].localeCompare(a.split('-')[1]))
  if(keys.length){
  recent.innerHTML='<h3>Bản đã lưu trên máy</h3>'
  for(const key of keys){
