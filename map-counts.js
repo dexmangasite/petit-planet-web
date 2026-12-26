@@ -1,3 +1,4 @@
+import {placedKey,trackRow,stopTracking} from './tracking.js'
 import {isHome} from './housing.js'
 const fmt=n=>n.toLocaleString('vi-VN')
 export function inventory(items,data,levels,surface,width){
@@ -8,7 +9,7 @@ export function inventory(items,data,levels,surface,width){
   const h=levels[Math.floor(p.z)*width+Math.floor(p.x)]
   all.push({id:a.id,name:a.vi,code:a.key||a.id,group,sub:a.group||a.mtype||group,a,i,h})
  }
- for(let i=0;i<surface.length;i++)ground.push({id:surface[i],group:'Mặt nền',h:levels[i]})
+ for(let i=0;i<surface.length;i++)ground.push({i,id:surface[i],group:'Mặt nền',h:levels[i]})
  return {all,ground,heights:[...heights].sort((a,b)=>b-a)}
 }
 export function summarize(records,height='',group='',search=''){
@@ -16,9 +17,9 @@ export function summarize(records,height='',group='',search=''){
  const terms=norm(search.trim()).split(/[^a-z0-9]+/).filter(Boolean),map=new Map()
  for(const p of records){
   if(height!==''&&p.h!==Number(height)||group&&p.group!==group)continue
-  if(!map.has(p.id))map.set(p.id,{...p,count:0,at:new Map()})
+  if(!map.has(p.id))map.set(p.id,{...p,count:0,members:[],at:new Map()})
   const entry=map.get(p.id)
-  entry.count++
+  entry.count++;entry.members.push(p)
   entry.at.set(p.h,(entry.at.get(p.h)||0)+1)
  }
  return [...map.values()].filter(r=>{
@@ -32,8 +33,10 @@ export function countsCSV(rows){
  for(const r of rows)table.push([r.name,r.code,r.group,r.sub,r.count,r.a?'món':'ô',[...r.at].map(([h,n])=>h+' × '+n).join(' / ')])
  return '\uFEFF'+table.map(row=>row.map(cell=>'"'+String(cell).replaceAll('"','""')+'"').join(',')).join('\r\n')
 }
-export function openCounts({items,data,levels,surface,width,grounds,details,focus,download,url}){
+export function openCounts({store,origin,items,data,levels,surface,width,grounds,details,focus,download,url}){
+ stopTracking()
  const {all,ground,heights}=inventory(items,data,levels,surface,width)
+ const token=p=>p.group==='Mặt nền'?'tile:'+p.id+':'+p.h+'@'+(p.i%width-origin.x)+','+(Math.floor(p.i/width)-origin.z):placedKey(items[p.i],origin)
  const d=document.createElement('dialog')
  d.id='mapCounts';d.setAttribute('aria-labelledby','countsHeading')
  d.innerHTML=`<div class="cntHead"><div><h2 id="countsHeading">Vật phẩm trên bản đồ</h2><small></small></div><button aria-label="Đóng thống kê">×</button></div>
@@ -44,7 +47,7 @@ export function openCounts({items,data,levels,surface,width,grounds,details,focu
  const q=s=>d.querySelector(s),tabs=q('.cntTabs'),list=q('.cntList'),select=q('select'),input=q('input'),csv=q('.cntMeta button')
  q('.cntHead small').textContent=fmt(all.length)+' món · '+fmt(new Set(all.map(x=>x.id)).size)+' loại · '+fmt(surface.length)+' ô nền'
  q('.cntHead button').onclick=()=>d.close()
- d.onclose=()=>d.remove()
+ d.onclose=()=>{if(!d.open)d.remove()}
  for(const h of heights)select.add(new Option('Cao '+h+' ô',String(h)))
  const pages=['','Nội thất','Cây và hoa','Nhà ở','Công trình','Mặt nền']
  let group='',shown=[]
@@ -64,8 +67,13 @@ export function openCounts({items,data,levels,surface,width,grounds,details,focu
   shown=terrain?summarize(ground,floor).map(r=>({...r,name:grounds[r.id],code:'',group:'Mặt nền',sub:'Địa hình'})):summarize(all,floor,group,input.value)
   input.hidden=terrain
   const total=shown.reduce((n,r)=>n+r.count,0)
-  q('.cntMeta b').textContent=fmt(shown.length)+' loại · '+fmt(total)+(terrain?' ô':' món')
-  q('.cntHint').textContent=terrain?'Mặt nền tính theo ô, tách riêng với vật phẩm.':'Bấm tên để xem tất cả vị trí. Bấm ↗ để đến vị trí đầu tiên trong nhóm đã lọc.'
+  const keys=shown.flatMap(r=>r.members.map(token))
+  function progress(){
+   q('.cntMeta b').textContent=fmt(shown.length)+' loại · '+fmt(total)+(terrain?' ô':' món')+' · Xong '+fmt(store.count(keys))+'/'+fmt(total)
+   q('.cntHint').textContent=store.local?'Tích để hoàn thành cả nhóm đang lọc. Bấm ↑ ↓ hoặc số tiến độ để dò từng vị trí.':'Chưa lưu được tiến độ trên máy. Các dấu tích chỉ giữ đến khi tải lại trang.'
+  }
+  progress()
+  let building=true,scroll=0
   list.replaceChildren();list.scrollTop=0;csv.disabled=!total
   if(!shown.length)list.textContent=all.length?'Không có kết quả phù hợp.':'Chưa đặt vật phẩm nào trên bản đồ.'
   for(const row of shown){
@@ -81,12 +89,17 @@ export function openCounts({items,data,levels,surface,width,grounds,details,focu
    else{
     const im=new Image();im.alt='';im.loading='lazy';im.src=isHome(row.a)&&!row.a.preview?'heyu-icon.svg':url(row.a)
     info.onclick=()=>details(row.a,row.i)
-    const go=document.createElement('button');go.className='objectGo';go.textContent='↗';go.title='Đến '+row.name;go.setAttribute('aria-label',go.title)
-    go.onclick=()=>{d.close();focus(items[row.i])}
-    el.append(im,info,qty,go)
+    el.append(im,info,qty)
    }
+   el.append(trackRow({store,name:row.name,keys:row.members.map(token),
+    change:()=>{if(!building)progress()},
+    start:()=>{scroll=list.scrollTop;d.close()},
+    point:i=>focus(row.members[i],terrain),
+    back:()=>{document.body.append(d);d.showModal();list.scrollTop=scroll}
+   }))
    list.append(el)
   }
+  building=false
  }
  csv.onclick=()=>download(group==='Mặt nền'?'mat-nen.csv':'vat-pham.csv',new Blob([countsCSV(shown)],{type:'text/csv;charset=utf-8'}))
  input.oninput=select.onchange=paint

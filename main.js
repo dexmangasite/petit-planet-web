@@ -1,3 +1,4 @@
+import {outline,placedKey,progressStore,stopTracking} from './tracking.js'
 import {openCounts} from './map-counts.js'
 import {installation} from './install.js'
 import illusionn from './illusionn.json'
@@ -160,6 +161,7 @@ function clearCut(){
  showLayers()
 }
 async function draw(){
+ stopTracking()
  refreshFrame?.();quantities()
  clearCut();v.relief.fill(levels,surface,v.grid);$('status').textContent=(preset?(presetTitle)+' · ':'')+sizeLabel()
  let token=++lastToken
@@ -225,6 +227,7 @@ function cancel(){
  notice('');v.draw(true)
 }
 async function pick(a,index=-1,clone=null){
+ stopTracking()
  clearCut()
  if(earth)setEarth(false)
  let inspect=!!v.solo
@@ -368,7 +371,10 @@ bind('undo',()=>back(undo,redo));bind('redo',()=>back(redo,undo))
 bind('ok',()=>{
  if(!draft||!valid(draft,slot))return
  let next=items.slice(),isNew=slot<0
- const home=isHome(draft);next[isNew?next.length:slot]={...draft};update(next)
+ const home=isHome(draft)
+ const checkId=isNew?'new-'+Date.now()+'-'+Math.random().toString(36).slice(2):placedKey(items[slot],origin)
+ next[isNew?next.length:slot]={...draft,checkId}
+ update(next)
  notice(home?'Đã cập nhật nhà ở':isNew?'Đã đặt vật phẩm':'Đã cập nhật vị trí',1300)
 })
 bind('cancel',cancel);bind('copy',()=>pick(data.get(draft.id),-1,draft))
@@ -495,17 +501,24 @@ bind('save',()=>{
  try{localStorage.setItem(key,JSON.stringify(saveState()));notice('Đã lưu trên trình duyệt này')}
  catch{notice('Không đủ chỗ lưu. Hãy xuất JSON.')}
 })
+const progress=progressStore(key)
 function showCounts(){
- openCounts({items,data,levels,surface,width:N,grounds,url,download,
+ openCounts({store:progress,origin,items,data,levels,surface,width:N,grounds,url,download,
   details:(a,i)=>inspect.details(infoFor(a,i)),
-  focus:p=>{
+  focus:({i,h},terrain)=>{
    if(v.solo)exitPreview()
    if(earth)setEarth(false)
+   if(mobile())menu(false)
    cancel();clearCut()
-   const [w,h]=dims(p)
-   v.target.set(p.x+w/2-N/2,yOf(p)+.58,p.z+h/2-D/2)
-   v.zoom=Math.max(N,D)/16*Math.min(1.75,7/Math.max(w,h));v.az=.13;v.el=.65;v.draw()
-   notice(data.get(p.id).vi+' · X '+(p.x+1)+' · Y '+(p.z+1))
+   const p=terrain?{x:i%N,z:Math.floor(i/N)}:items[i]
+   const [w,d]=terrain?[1,1]:dims(p)
+   const y=terrain?floorY(h,surface[i]):yOf(p)
+   const height=terrain?.04:Math.max(.12,data.get(p.id).size[1])
+   v.target.set(p.x+w/2-N/2,y+height/2,p.z+d/2-D/2)
+   v.zoom=Math.max(N,D)/16*Math.min(2.8,9/Math.max(w,d,height));v.az=.13;v.el=terrain?1.32:.8
+   const box=new T.Box3().setFromCenterAndSize(v.target,new T.Vector3(w,height,d))
+   const text=(p.evidence==='near'?'Ước tính · ':'')+'X '+(p.x+1)+' · Y '+(p.z+1)+' · Cao '+h+' ô'
+   return {text,remove:outline(v.scene,box,()=>v.draw())}
   }
  })
 }

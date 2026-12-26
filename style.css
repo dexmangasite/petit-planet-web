@@ -346,3 +346,40 @@ body.editing #frameInfo,#earth:not([hidden])~#frameInfo{display:none}
 #walkHarumi{max-width:123px;border:none;font-weight:800;font-size:13px;padding:7px 6px;color:#914564;border-radius:10px;background:#ffedf3;cursor:pointer}
 
 #mapCounts .cntTools select{width:auto;max-width:44%}
+
+/* Shared inventory checklist and in-scene locator */
+.trackTools,.trHead,.trNav,.trNav label{display:flex;align-items:center;gap:5px}
+.trackTools{flex:none;font-variant-numeric:tabular-nums}
+.trackTools input,.tracker input[type=checkbox]{width:19px;height:19px;accent-color:#098775;cursor:pointer;margin:0 5px}
+.trackTools button,#ledger .trackTools button,#shopDialog .trackTools button,.tracker button{display:inline-flex;width:auto;height:34px;min-height:0;margin:0;justify-content:center;align-items:center;padding:0 9px;border-radius:10px;font-size:18px;color:#087460;background:#ddf4ed}
+.trackTools .trackCount,#ledger .trackTools .trackCount,#shopDialog .trackTools .trackCount{font-size:13px;min-width:58px;padding:0 4px;background:#f0f5f6;color:#405967}
+.trackTools.complete .trackCount,.tracker.done label{background:#0a8973!important;color:white!important}
+.trackTools button:hover,.tracker button:hover{background:#c2ecdf}
+.trackTools.temporary:before{content:'Chưa lưu';font-size:11px;color:#9c3722}
+#ledger .trackTools,#shopDialog .trackTools{justify-content:flex-end;margin:4px 0 9px}
+#ledger>strong{font-size:16px}
+body.locating :is(#hTip,#hBottom,#tierBar,#status,#notice){display:none}
+.tracker{position:absolute;z-index:4;bottom:16px;left:50%;transform:translateX(-50%);width:min(408px,96%);background:#fff;border-radius:19px;box-shadow:0 4px 22px #174f5c30;padding:12px;color:#304d58;font-size:14px}
+.trHead,.trNav{justify-content:space-between;gap:8px}
+.trHead div{flex:1;text-align:center;overflow-wrap:anywhere}
+.trHead small{display:block;font-size:12px;font-weight:700;color:#557078}
+.trHead button{font-size:14px;white-space:nowrap}
+.trHead button:last-child{font-size:20px}
+.trNav{border-top:1px solid #e1ecea;margin-top:10px;padding-top:9px;font-variant-numeric:tabular-nums;font-weight:800}
+.trNav button{font-size:21px;flex:1;max-width:62px;height:38px}
+.trNav label{border-radius:10px;background:#eff5f4;padding:8px 11px 8px 4px;cursor:pointer}
+.trNav input[type=number]{width:68px;text-align:center;border-radius:8px;padding:6px 1px;border:1px solid #bedbd6;font-weight:800}
+@media(max-width:600px){
+ #mapCounts .cntList .cntInfo{min-width:0;font-size:12px;overflow-wrap:anywhere;padding:3px}
+ #mapCounts .cntList strong{display:none}
+ #mapCounts .cntList img{width:34px;height:36px}
+ #mapCounts .trackTools{gap:2px}
+ #mapCounts .trackTools button{padding:0 7px}
+ #mapCounts .trackTools .trackCount{min-width:44px;padding:0 2px;font-size:11px}
+ #mapCounts .cntMeta b{font-size:12px}
+ #mapCounts .cntMeta button{white-space:nowrap}
+ .trNav{gap:4px}
+ .tracker{padding:9px;bottom:8px}
+ .trNav input[type=number]{width:51px}
+ .locating #zoomctl,.locating #camTools{bottom:155px}
+}

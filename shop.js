@@ -3,6 +3,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
 import {inspector,contextTarget} from './inspector.js'
+import {progressStore,trackRow,locateModel,stopTracking} from './tracking.js'
 import {mapKey,initMaps} from './maps.js'
 document.title='Tiệm tạp hóa phố cũ'
 document.body.className='shopView'
@@ -102,6 +103,7 @@ async function start(){
  return {a,places,selected:places[all.indexOf(o)],mode:'Dựng theo ảnh',local:true}
  }
  function select(o){
+ stopTracking()
  selected=o;helper?.removeFromParent();helper?.dispose();helper=null
  $('shopEdit').hidden=!o;$('status').hidden=!!o
  if(o){
@@ -134,6 +136,7 @@ async function start(){
  else select(o)
  down=null
  })
+ const store=progressStore(mapKey)
  $('stock').onclick=()=>{
  popup('17 vật phẩm · '+tags.size+' loại')
  for(const [tag,all] of tags){
@@ -142,7 +145,13 @@ async function start(){
  im.src=previews.get(tag);pic.append(im);pic.title='Chọn '+tag
  pic.onclick=()=>{dialog.close();select(all[0])}
  name.textContent=tag+'  ×'+all.length+' ›';name.onclick=()=>inspect.details(info(all[0]))
- row.append(pic,name);content.append(row)
+ let scroll=0
+ row.append(pic,name)
+ content.append(row,trackRow({store,name:tag,keys:all.map(o=>'shop:'+pieces.indexOf(o)),
+  start:()=>{scroll=dialog.scrollTop;dialog.close();select(null)},
+  point:i=>locateModel(all[i],scene,cam,controls,draw,info(all[i]).selected.text),
+  back:()=>{dialog.showModal();dialog.scrollTop=scroll}
+ }))
  }
  }
  $('save').onclick=()=>{try{localStorage.setItem(mapKey,JSON.stringify(state()));message('Đã lưu cửa tiệm trên máy')}catch{message('Không đủ dung lượng lưu')}}

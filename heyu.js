@@ -1,3 +1,4 @@
+import {progressStore,trackRow,locateModel,stopTracking} from './tracking.js'
 import {inspector,contextTarget} from './inspector.js'
 import {initMaps,mapKey} from './maps.js'
 import * as T from 'three'
@@ -138,6 +139,7 @@ function unmark(){
  marked=[];$('hTag').hidden=true
 }
 function highlight(arr){
+ stopTracking()
  unmark()
  if(!arr.length)return
  for(let m of arr){
@@ -235,6 +237,7 @@ for(let [i,[name,n,c,alt]] of bill.entries()){
  if(innerWidth<850)togglePanel(false)
  }
  contextTarget(b,()=>heyuInfo(i),inspect)
+ b.dataset.bill=i
  $('ledger').append(b)
  if(alt){
  let t=document.createElement('label');t.innerHTML='<input type="checkbox"> Thay bằng '+alt+' (+'+fmt(c)+')'
@@ -280,6 +283,30 @@ new GLTFLoader().load('models/heyu.glb?v=2',g=>{
  model=g.scene.children[0];model.traverse(m=>{if(m.isMesh)m.receiveShadow=m.castShadow=true})
  defaults.set('original',layout())
  try{restore(JSON.parse(localStorage.getItem(saveKey)))}catch{}
- scene.add(model);show();tip('Kéo để xoay · Cuộn để phóng · Chạm để xem tên',2600)
+ scene.add(model);show()
+ const store=progressStore(saveKey),ledger=$('ledger')
+ function addTracking(b,name,group){
+  if(!group.length)return
+  b.after(trackRow({store,name,keys:group.map(m=>'heyu:'+model.children.indexOf(m)),
+   start:()=>{unmark();togglePanel(false);layer=4;trees=true;show()},
+   point:i=>{
+    const m=group[i],pos=m.position
+    const text='Tầng '+(m.userData.level+1)+' · X '+Number((pos.x+9.5).toFixed(2))+' · Y '+Number((pos.z+13).toFixed(2))
+    return locateModel(m,scene,cam,control,draw,text)
+   },
+   back:()=>togglePanel(true)
+  }))
+ }
+ for(const [i,[name]] of bill.entries()){
+  addTracking(ledger.querySelector('[data-bill="'+i+'"]'),name,model.children.filter(m=>m.userData.code===i))
+ }
+ ledger.insertAdjacentHTML('beforeend','<h3>Nhà & cảnh quan ngoài bảng giá</h3>')
+ for(const [tag,name] of Object.entries({house:'Nhà Heyu',tree:'Cây',flower:'Hoa',bamboo:'Tre',food:'Món ăn',stone:'Đá',water:'Mặt nước',ground:'Nền đất'})){
+  const group=model.children.filter(m=>m.userData.code<0&&m.userData.tag===tag)
+  const title=document.createElement('strong')
+  title.textContent=name+' ×'+group.length;ledger.append(title)
+  addTracking(title,name,group)
+ }
+ tip('Kéo để xoay · Cuộn để phóng · Chạm để xem tên',2600)
 },undefined,()=>tip('Không đọc được tệp mô hình Heyu',0))
 
