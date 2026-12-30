@@ -1,3 +1,4 @@
+import {footprint} from './placement.js'
 import {initial} from './island.js'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
@@ -229,6 +230,23 @@ import {wet} from './terrain.js'
  assert.equal(new Set(used.map(a=>a.key)).size,83)
  assert(used.every(m=>m.revision&&m.level!=='bounds'))
  assert.equal(frame.items.filter(p=>p.evidence==='near').length,90)
+ const collection=rows.filter(a=>a.revision===10)
+ assert.equal(collection.length,653)
+ const bodies=new Map()
+ for(const t of collection){
+  const bytes=fs.readFileSync('models/'+t.id+'.glb')
+  const body=bytes.subarray(28+bytes.readUInt32LE(12)).toString('base64')
+  assert(!bodies.has(body),t.key+' matches '+bodies.get(body))
+  bodies.set(body,t.key)
+  assert.equal(t.layer,['Thảm','Sàn','Mở khóa đường'].includes(t.mtype)?0:1,t.key)
+  assert(t.size.every(n=>Number.isFinite(n)&&n>0),t.key)
+  assert(t.size[1]<(t.layer?2.65:.1),t.key)
+  for(let turn=0;turn<4;turn++){
+   const [w,d]=footprint(t,{turn})
+   assert(t.size[turn%2?2:0]<=w+.001&&t.size[turn%2?0:2]<=d+.001,t.key)
+  }
+ }
+ console.log('Checked 653 distinct mesh/color pairs at 4 rotations')
  const changed=rows.filter(a=>a.revision)
  assert.equal(rows.filter(t=>t.level==='bounds').length,0)
  const decor=new Set(JSON.parse(fs.readFileSync('decor-keys.json')))

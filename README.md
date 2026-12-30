@@ -79,7 +79,12 @@ Chọn **Đối chiếu** trong illusionn để xem ảnh MuMu bên cạnh hình
 
 Hai đợt đã dựng lại tổng cộng 420 mẫu nội thất và 270 mẫu thực vật, gồm toàn bộ 83 mã của bản dựng illusionn. Ảnh gốc trên MuMu vẫn được ghi riêng với ảnh kết xuất cục bộ.
 
-[Xem 57 mẫu vừa chỉnh](https://dexmangasite.github.io/petit-planet-web/?map=bietvien&shelf=latest) hoặc chọn **Nội thất → Bộ lọc → Mới dựng · 57 món**. Mẫu 3D được dựng lại theo 14 ảnh và bản vẽ Heyu. Các kích thước thiếu dữ liệu là ước tính.
+[Xem 653 mẫu mới](https://dexmangasite.github.io/petit-planet-web/?map=bietvien&shelf=latest) hoặc chọn **Nội thất → Bộ lọc → Mới dựng · 653 món**. Bấm tên vật phẩm để xem ảnh và mô hình. Kho chung gồm các mô hình dựng theo nhóm và chi tiết riêng từng món. Họa tiết, tranh và phần khuất được minh họa gần đúng. Có 294 mẫu lấy kích thước ô từ danh mục và 359 mẫu giữ diện tích ước tính của ứng dụng. Chiều cao là ước tính. Các cảnh trưng bày Heyu và tiệm phố cổ dùng tệp riêng.
+
+- Trên các bản đồ dùng kho chung, 13 món trang trí đặt sàn như xe đẩy và giỏ mây nay chiếm chỗ như đồ nội thất. Các bản lưu cũ giữ tọa độ cũ, kể cả nếu từng xếp đồ chồng lên nhau.
+- Chạy `node build-collection.mjs --dry` để kiểm tra hình học hoặc `node build-collection.mjs` sau các bước dựng thư viện để tạo lại tệp GLB và ảnh thu nhỏ. Cần Node.js, các gói phụ thuộc của dự án và Python có Pillow.
+
+[Xem 57 mẫu Heyu](https://dexmangasite.github.io/petit-planet-web/?map=bietvien&shelf=heyu) hoặc chọn **Nội thất → Bộ lọc → Bộ Heyu · 57 món**. Mẫu 3D được dựng lại theo 14 ảnh và bản vẽ Heyu. Các kích thước thiếu dữ liệu là ước tính.
 
 - Một đơn vị chiều cao trong `levels` bằng nửa ô. Từ tầng 1 lên tầng 2 là hai lần nâng. Tọa độ trong JSON bắt đầu từ 0 và vị trí đặt đồ có bước 0,5 ô.
 - Khi chọn cầu gỗ tếch, bậc đá hoài cổ, đình Mai, guồng nước hoặc thuyền con, ứng dụng mặc định dùng tỷ lệ Heyu cho món mới. Dùng nút **Đổi sang cỡ kho** nếu sân hẹp. Phiên bản này lưu thêm `fit: "heyu"`. Mẫu cũ giữ nguyên diện tích nếu chưa đổi. Cầu dài 7 ô vượt 6 ô nước. Bậc thang dài 3 ô có nửa ô trên bậc cao. Quy tắc đặt hai đầu cầu và đầu cao của dốc được đối chiếu với [hướng dẫn MuMu](https://mumu-petitplanet.com/vi/guide/tips/).

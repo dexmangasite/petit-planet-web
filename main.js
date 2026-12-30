@@ -29,8 +29,9 @@ document.querySelectorAll('[i]').forEach(t=>t.replaceWith(createElement(icons[t.
 const canvas=$('world'),list=$('list'),body=document.body,d=$('dialog'),section=d.querySelector('section')
 const mobile=()=>innerWidth<=990,base='https://mumu-petitplanet.com'
 const norm=s=>s.toLowerCase().replaceAll('đ','d').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+const modelLabel=a=>a.revision===10?'3D · phỏng dựng':label[a.level]
 const label={bot:'Mẫu thực vật',hand:'Dựng riêng',concept:'Mẫu theo loại'}
-const url=a=>a.preview?a.preview:a.id==='shop'?'shop-icon.svg':'thumbs/'+a.id+'.webp?v=9',key=mapKey
+const url=a=>a.preview?a.preview:a.id==='shop'?'shop-icon.svg':'thumbs/'+a.id+'.webp?v=10',key=mapKey
 const decorGroups=['Tất cả','Ghế ngồi','Bàn và tủ','Ngoài trời','Thực vật','Đèn','Giường và tắm','Trang trí','Thiết bị','Tường và sàn','Khác']
 const plantsGroups=['Tất cả','Cây','Bụi','Cỏ và nấm','Hoa','Cây trồng','Vua']
 const query=new URLSearchParams(location.search)
@@ -70,10 +71,10 @@ function infoFor(a,index=-1){
  const pos={text:(p.evidence==='near'?'Ước tính · ':'')+'X '+(p.x+1)+' · Y '+(p.z+1)+' · Cao '+levelAt(a,p,levels)*STEP+' ô · '+(90*p.turn)+'°'+(planSizes[a.key]?' · '+dims(p).join('×')+(planFit(a,p)?' Heyu':' kho'):'')+(tableOf(p)?' · Trên bàn':'')}
  places.push(pos);if(index===i)selected=pos
  })
- if(planSizes[a.key])return {a,places,selected,mode:label[a.level],local:!online,extra:[['Bản vẽ Heyu',planSizes[a.key].join(' × ')+' ô'],['Cách đặt','Dùng nút đổi kích thước dưới tên món để chọn cỡ kho hoặc bản vẽ Heyu.']]}
+ if(planSizes[a.key])return {a,places,selected,mode:modelLabel(a),local:!online,extra:[['Bản vẽ Heyu',planSizes[a.key].join(' × ')+' ô'],['Cách đặt','Dùng nút đổi kích thước dưới tên món để chọn cỡ kho hoặc bản vẽ Heyu.']]}
  if(a.site)return {a,places,selected,mode:'Mốc 3D ước tính',local:true}
  if(isHome(a))return {a,places,selected,mode:'Nhà ở · phỏng theo ảnh',local:true,extra:[['Chủ nhà',a.resident],['Trong nhà',a.inside],['Chi phí',a.price?a.price.toLocaleString('vi-VN')+' Dough':''],['Yêu cầu',a.req]]}
- return {a,places,selected,mode:label[a.level],local:!online}
+ return {a,places,selected,mode:modelLabel(a),local:!online}
 }
 function inspectScene(e){
  if(v.solo){inspect.quick(e,infoFor(v.solo,slot));return}
@@ -107,7 +108,7 @@ async function model(id,p=data.get(id)){
  const local=a.site
  const modelKey=planFit(a,p)?modelFile(a,p):id==='house-heyu'&&p.style==='heyu'?'scene:heyu-original':local?'landmark:'+id:winter&&a.group==='Cây'?'snow:'+id:custom?'scene:'+id:id
  if(!models.has(modelKey)){
- models.set(modelKey,(local?Promise.resolve({scene:landmark(a)}):custom?fromHeyu(loader,a,p).then(scene=>({scene})):loader.loadAsync('models/'+modelFile(a,p)+'?v=9')).then(({scene})=>{
+ models.set(modelKey,(local?Promise.resolve({scene:landmark(a)}):custom?fromHeyu(loader,a,p).then(scene=>({scene})):loader.loadAsync('models/'+modelFile(a,p)+'?v=10')).then(({scene})=>{
  const box=new T.Box3().setFromObject(scene,true),center=box.getCenter(new T.Vector3())
  if(id==='shop')scene.position.y=-box.min.y
  else scene.position.sub(new T.Vector3(center.x,box.min.y,center.z))
@@ -329,7 +330,7 @@ async function pick(a,index=-1,clone=null){
  $('miniSource').hidden=!a.photo
  if(a.photo){$('miniSource').src=base+a.photo;$('miniSource').onerror=()=>$('miniSource').hidden=true}
  $('spec').textContent=isHome(a)?a.resident+' · '+a.dims.join(' × ')+' ô · Chừa lối vào':a.dims.join(' × ')+' ô'+(a.foot?'':' ước tính')+' · Đã đặt ×'+(totals.get(a.id)||0)
- if(a.photo)$('spec').textContent=a.dims.join(' × ')+' · '+label[a.level]+' · ×'+(totals.get(a.id)||0)
+ if(a.photo)$('spec').textContent=(a.foot?'':'~')+a.dims.join(' × ')+' · '+modelLabel(a)+' · ×'+(totals.get(a.id)||0)
  $('copy').hidden=index<0||isHome(a);$('remove').hidden=index<0;v.paint=true
  list.querySelector('[data-id="'+a.id+'"]')?.classList.add('active')
  move()
@@ -367,7 +368,7 @@ function compare(){
  $('sourceImg').src=a.preview;$('sourceLink').href='?map=shop';$('sourceLink').textContent='Mở tiệm và hai ảnh mẫu ↗'
  }else{$('sourceImg').src=base+a.photo;$('sourceLink').href=a.page}
  $('compare').querySelector('strong').textContent=a.site?'illusionn':isHome(a)?a.vi:a.id==='shop'?'Phố cũ':'MuMu'
- $('measure').textContent=(a.key||a.en)+' · '+a.mtype+' · '+label[a.level]+' · '+measured.dims.join(' × ')+(planFit(a,draft)?' ô · Heyu':a.foot?' ô tham khảo':' ô ước tính')
+ $('measure').textContent=(a.key||a.en)+' · '+a.mtype+' · '+modelLabel(a)+' · '+measured.dims.join(' × ')+(planFit(a,draft)?' ô · Heyu':a.foot?' ô tham khảo':' ô ước tính')
  $('download').hidden=!!a.site||isHome(a)||draft.style==='heyu'&&!a.revision
  $('compare').hidden=false;$('edit').hidden=true;$('preview').classList.add('on')
  v.draw(true)
@@ -469,7 +470,7 @@ bind('rot',()=>{if(!draft)return;let [w,h]=dims(draft)
  const point={x:draft.x+w/2,z:draft.z+h/2}
  draft.turn=(draft.turn+1)%4;move(point)})
 bind('ref',compare);bind('preview',compare)
-bind('download',()=>{if(draft){const file=modelFile(data.get(draft.id),draft);download(file,'models/'+file+'?v=9')}})
+bind('download',()=>{if(draft){const file=modelFile(data.get(draft.id),draft);download(file,'models/'+file+'?v=10')}})
 bind('fitMode',async()=>{
  if(!draft||v.solo)return
  const a=data.get(draft.id),[w,h]=dims(draft),pt={x:draft.x+w/2,z:draft.z+h/2},token=++wait
@@ -500,7 +501,7 @@ function cards(){
  let frag=document.createDocumentFragment()
  for(const a of visible.slice(shown,shown+42)){
  const b=document.createElement('div'),choose=document.createElement('button'),pic=new Image(),nm=document.createElement('button'),size=document.createElement('small'),qty=document.createElement('b')
- b.className='item';b.dataset.id=a.id;b.title=[a.vi,a.en,a.mtype,a.style,a.key,label[a.level]].join(' · ')
+ b.className='item';b.dataset.id=a.id;b.title=[a.vi,a.en,a.mtype,a.style,a.key,modelLabel(a)].join(' · ')
  b.classList.toggle('active',draft?.id===a.id)
  pic.loading='lazy';pic.alt='';pic.referrerPolicy='no-referrer'
  pic.onerror=()=>{pic.onerror=null;pic.src=url(a);size.textContent="3D · "+size.textContent}
@@ -518,7 +519,7 @@ function cards(){
 }
 function refresh(){
  const terms=norm($('q').value.trim()).split(/\s+/)
- visible=rows.filter(a=>(nature===(a.status==='nature'))&&(group===groups[0]||group===a.group)&&(!$('type').value||a.mtype===$('type').value)&&(!$('mode').value||a.status===$('mode').value)&&(!$('set').value||a.style===$('set').value)&&(!$('kind').value||a.level===$('kind').value||$('kind').value==='revised'&&a.revision||$('kind').value==='latest'&&a.revision===9||$('kind').value==='previous'&&previousDecor.includes(a.key))&&terms.every(q=>a.search.includes(q)))
+ visible=rows.filter(a=>(nature===(a.status==='nature'))&&(group===groups[0]||group===a.group)&&(!$('type').value||a.mtype===$('type').value)&&(!$('mode').value||a.status===$('mode').value)&&(!$('set').value||a.style===$('set').value)&&(!$('kind').value||a.level===$('kind').value||$('kind').value==='revised'&&a.revision||$('kind').value==='latest'&&a.revision===10||$('kind').value==='heyu'&&a.revision===9||$('kind').value==='previous'&&previousDecor.includes(a.key))&&terms.every(q=>a.search.includes(q)))
  $('count').textContent=visible.length.toLocaleString('vi-VN')
  list.replaceChildren();list.scrollTop=list.scrollLeft=shown=0
  if(!visible.length)list.innerHTML='<small>Không có kết quả.</small>'
@@ -547,7 +548,7 @@ function filters(){
  $('set').options[0].text=nature?'Mọi giống':'Tất cả bộ'
  $('set').setAttribute('aria-label',nature?'Giống':'Bộ nội thất')
  $('mode').hidden=nature;$('kind').hidden=false
- for(const opt of $('kind').options)opt.hidden=nature?['previous','latest','concept','hand'].includes(opt.value):opt.value==='bot'
+ for(const opt of $('kind').options)opt.hidden=nature?['previous','latest','heyu','concept','hand'].includes(opt.value):opt.value==='bot'
  
  for(let g of groups){let b=document.createElement('button');b.textContent=g;b.onclick=()=>{group=g;refresh();b.scrollIntoView({inline:'nearest',block:'nearest'})};$('groups').append(b)}
  for(let [id,k] of [['type','mtype'],['set','style']])for(let val of [...new Set(rows.filter(x=>(x.status==='nature')===nature).map(x=>x[k]))].sort((a,b)=>a.localeCompare(b,'vi')))$(id).add(new Option(val,val))
@@ -703,7 +704,7 @@ async function start(){
  let rank=a=>first.includes(a.id)?first.indexOf(a.id):a.level==='hand'?50:100
  rows.sort((a,b)=>rank(a)-rank(b))
  for(let a of rows){data.set(a.id,a);a.search=norm([a.vi,a.en,a.key,a.group,a.mtype,a.style,a.ref.replaceAll('-',' ')].join(' '))}
- if(['latest','previous'].includes(query.get('shelf'))){
+ if(['latest','previous','heyu'].includes(query.get('shelf'))){
    nature=false;groups=decorGroups;group=groups[0]
    $('plants').classList.remove('on');$('decor').classList.add('on')
    $('kind').value=query.get('shelf');$('more').hidden=false;$('filter').classList.add('on')
@@ -870,7 +871,7 @@ function installCompare(bar){
  row.children[0].src=base+a.photo;row.children[0].onerror=()=>row.children[0].style.visibility='hidden'
  row.children[1].src=url(a)
  row.querySelector('b').textContent=a.vi+' ×'+indices.length
- row.querySelector('small').textContent=a.key+' · '+label[a.level]+(approx?' · '+approx+' ước tính':'')
+ row.querySelector('small').textContent=a.key+' · '+modelLabel(a)+(approx?' · '+approx+' ước tính':'')
  row.children[2].onclick=()=>inspect.details(infoFor(a,index))
  row.children[3].title='Đến '+a.vi
  row.children[3].onclick=()=>{dlg.close();clearCut();const [w,h]=dims(p);v.target.set(p.x+w/2-N/2,yOf(p)+.58,p.z+h/2-D/2);v.zoom=Math.max(N,D)/16*1.75;v.az=.13;v.el=.65;v.draw()}
