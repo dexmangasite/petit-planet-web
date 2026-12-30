@@ -1,4 +1,6 @@
 import {outline,placedKey,progressStore,stopTracking} from './tracking.js'
+import previousDecor from './decor-keys.json'
+import {isTable,isAccessory,onTable,assetSize,planSizes,planFit,modelFile,footprint,landing,crossing,support,levelAt} from './placement.js'
 import {openCounts} from './map-counts.js'
 import {installation} from './install.js'
 import illusionn from './illusionn.json'
@@ -28,7 +30,7 @@ const canvas=$('world'),list=$('list'),body=document.body,d=$('dialog'),section=
 const mobile=()=>innerWidth<=990,base='https://mumu-petitplanet.com'
 const norm=s=>s.toLowerCase().replaceAll('đ','d').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const label={bot:'Mẫu thực vật',hand:'Dựng riêng',concept:'Mẫu theo loại'}
-const url=a=>a.preview?a.preview:a.id==='shop'?'shop-icon.svg':'thumbs/'+a.id+'.webp?v=8',key=mapKey
+const url=a=>a.preview?a.preview:a.id==='shop'?'shop-icon.svg':'thumbs/'+a.id+'.webp?v=9',key=mapKey
 const decorGroups=['Tất cả','Ghế ngồi','Bàn và tủ','Ngoài trời','Thực vật','Đèn','Giường và tắm','Trang trí','Thiết bị','Tường và sàn','Khác']
 const plantsGroups=['Tất cả','Cây','Bụi','Cỏ và nấm','Hoa','Cây trồng','Vua']
 const query=new URLSearchParams(location.search)
@@ -65,9 +67,10 @@ function infoFor(a,index=-1){
  let selected
  items.forEach((p,i)=>{
  if(p.id!==a.id)return
- const pos={text:(p.evidence==='near'?'Ước tính · ':'')+'X '+(p.x+1)+' · Y '+(p.z+1)+' · Cao '+levels[under(p)[0]]+' ô · '+(90*p.turn)+'°'}
+ const pos={text:(p.evidence==='near'?'Ước tính · ':'')+'X '+(p.x+1)+' · Y '+(p.z+1)+' · Cao '+levelAt(a,p,levels)*STEP+' ô · '+(90*p.turn)+'°'+(planSizes[a.key]?' · '+dims(p).join('×')+(planFit(a,p)?' Heyu':' kho'):'')+(tableOf(p)?' · Trên bàn':'')}
  places.push(pos);if(index===i)selected=pos
  })
+ if(planSizes[a.key])return {a,places,selected,mode:label[a.level],local:!online,extra:[['Bản vẽ Heyu',planSizes[a.key].join(' × ')+' ô'],['Cách đặt','Dùng nút đổi kích thước dưới tên món để chọn cỡ kho hoặc bản vẽ Heyu.']]}
  if(a.site)return {a,places,selected,mode:'Mốc 3D ước tính',local:true}
  if(isHome(a))return {a,places,selected,mode:'Nhà ở · phỏng theo ảnh',local:true,extra:[['Chủ nhà',a.resident],['Trong nhà',a.inside],['Chi phí',a.price?a.price.toLocaleString('vi-VN')+' Dough':''],['Yêu cầu',a.req]]}
  return {a,places,selected,mode:label[a.level],local:!online}
@@ -102,9 +105,9 @@ async function model(id,p=data.get(id)){
  const a=data.get(id),custom=isHome(p)||!a.revision&&p.style==='heyu'&&heyuParts[a.key]!==undefined
  const winter=template==='illusionn'||items.some(q=>q.id==='ill-hall')
  const local=a.site
- const modelKey=id==='house-heyu'&&p.style==='heyu'?'scene:heyu-original':local?'landmark:'+id:winter&&a.group==='Cây'?'snow:'+id:custom?'scene:'+id:id
+ const modelKey=planFit(a,p)?modelFile(a,p):id==='house-heyu'&&p.style==='heyu'?'scene:heyu-original':local?'landmark:'+id:winter&&a.group==='Cây'?'snow:'+id:custom?'scene:'+id:id
  if(!models.has(modelKey)){
- models.set(modelKey,(local?Promise.resolve({scene:landmark(a)}):custom?fromHeyu(loader,a,p).then(scene=>({scene})):loader.loadAsync('models/'+id+'.glb?v=8')).then(({scene})=>{
+ models.set(modelKey,(local?Promise.resolve({scene:landmark(a)}):custom?fromHeyu(loader,a,p).then(scene=>({scene})):loader.loadAsync('models/'+modelFile(a,p)+'?v=9')).then(({scene})=>{
  const box=new T.Box3().setFromObject(scene,true),center=box.getCenter(new T.Vector3())
  if(id==='shop')scene.position.y=-box.min.y
  else scene.position.sub(new T.Vector3(center.x,box.min.y,center.z))
@@ -115,20 +118,39 @@ async function model(id,p=data.get(id)){
  return (await models.get(modelKey)).clone()
 }
 function dims(p){
- let [w,h]=data.get(p.id).dims
- return p.turn%2?[h,w]:[w,h]
+ return footprint(data.get(p.id),p)
 }
 function under(p){return slots(p,dims(p))}
-function even(p,H=levels){const c=under(p);return c.every(i=>H[i]===H[c[0]])}
+function even(p,H=levels,S=surface){
+ const a=data.get(p.id)
+ if(planFit(a,p)&&crossing(a))return landing(a,p,H,S).ok
+ const c=under(p)
+ return c.every(i=>H[i]===H[c[0]])
+}
 const aquatic=p=>/bridge|skiff|rowboat/.test(p.id)
 function positionable(p,S=surface){return aquatic(p)||under(p).every(i=>!wet(S[i]))}
-function yOf(p){let i=under(p)[0];return floorY(levels[i]||0,/bridge/.test(p.id)?0:surface[i])}
-function valid(p,except=-1,all=items,H=levels,S=surface){
+function tableOf(p){
+ if(isAccessory(data.get(p.id)))return items.find(q=>onTable(p,q,data))
+}
+function passengerOf(index){
+ const table=items[index]
+ return table&&isTable(data.get(table.id))?items.findIndex(q=>onTable(q,table,data)):-1
+}
+function yOf(p){
+ const host=tableOf(p)
+ return support(data.get(p.id),p,levels,surface).y+(host?data.get(host.id).size[1]:0)
+}
+function valid(p,except=-1,all=items,H=levels,S=surface,loading=false){
  const [w,h]=dims(p),layer=data.get(p.id).layer
- if(p.x<0||p.z<0||p.x+w>N||p.z+h>D||!even(p,H)||!positionable(p,S))return false
+ if(p.x<0||p.z<0||p.x+w>N||p.z+h>D||!even(p,H,S)||!positionable(p,S))return false
+ // Reading a legacy layout must not discard it for an old decorative crossing.
+ const a=data.get(p.id)
+ if(!loading&&crossing(a)&&!landing(a,p,H,S).ok)return false
  if(isHome(p)&&!doorOK(p,H,S))return false
+ const carried=p===draft&&except>=0?passengerOf(except):-1
  return !all.some((q,i)=>{
- if(i===except||data.get(q.id).layer!==layer)return false
+ if(i===except||i===carried||data.get(q.id).layer!==layer)return false
+ if(onTable(p,q,data)||carried<0&&onTable(q,p,data))return false
  if(isHome(p)&&(q.resident===p.resident||blocksDoor(p,q,dims))||isHome(q)&&blocksDoor(q,p,dims))return true
  let [a,b]=dims(q)
  return p.x<q.x+a&&p.x+w>q.x&&p.z<q.z+b&&p.z+h>q.z
@@ -137,8 +159,17 @@ function valid(p,except=-1,all=items,H=levels,S=surface){
 function put(root,p){
  const [w,h]=dims(p),a=data.get(p.id)
  root.position.set(p.x+w/2-N/2,a.layer?.031:.018,p.z+h/2-D/2)
- if(a.layer&&items.some(q=>{if(data.get(q.id).layer)return false;let [x,z]=dims(q);return p.x<q.x+x&&p.x+w>q.x&&p.z<q.z+z&&p.z+h>q.z}))root.position.y=.092
- root.position.y+=yOf(p)
+ if(a.layer)for(const q of items){
+  const tile=data.get(q.id)
+  if(tile.layer)continue
+  const [x,z]=dims(q)
+  if(p.x<q.x+x&&p.x+w>q.x&&p.z<q.z+z&&p.z+h>q.z)root.position.y=Math.max(root.position.y,.018+tile.size[1])
+ }
+ const table=tableOf(p)
+ if(table)root.position.y+=data.get(table.id).size[1]
+ const base=support(a,p,levels,surface)
+ root.scale.y=base.scaleY
+ root.position.y+=base.y
  root.rotation.y=p.turn*Math.PI/2
 }
 function showLayers(){
@@ -149,7 +180,7 @@ function showLayers(){
  v.assets.children.forEach((root,i)=>{
  const p=items[i]
  if(!p)return
- root.visible=i!==slot&&(!reduced||levels[under(p)[0]]<=cap)&&(!noTrees||data.get(p.id).group!=='Cây')
+ root.visible=i!==slot&&(!reduced||levelAt(data.get(p.id),p,levels)<=cap)&&(!noTrees||data.get(p.id).group!=='Cây')
  })
  v.draw(true)
 }
@@ -173,7 +204,7 @@ async function draw(){
  const p=items[i],a=data.get(p.id)
  put(root,p);root.userData.slot=i;root.visible=i!==slot
  if(a.layer){
- let shade=v.shade.clone();shade.scale.set(a.size[0]*1.5,1,a.size[2]*1.5);shade.position.y=.012;shade.raycast=()=>{};root.add(shade)
+ const size=assetSize(a,p);let shade=v.shade.clone();shade.scale.set(size[0]*1.5,1,size[2]*1.5);shade.position.y=.012;shade.raycast=()=>{};root.add(shade)
  }
  v.assets.add(root)
  })
@@ -186,7 +217,30 @@ function chooseCell(p,pt){
 }
 function nearest(p,pt){
  chooseCell(p,pt)
+ const asset=data.get(p.id)
+ if(isAccessory(asset)){
+  const dist=t=>(t.x-p.x)**2+(t.z-p.z)**2
+  const host=items.filter(t=>isTable(data.get(t.id))&&dist(t)<=9)
+   .sort((a,b)=>dist(a)-dist(b)).find(t=>valid({...p,x:t.x,z:t.z}))
+  if(host){p.x=host.x;p.z=host.z;return}
+ }
  if(valid(p))return
+ if(crossing(asset)){
+  const start=p.turn
+  let best=null,distance=Infinity
+  for(let n=0;n<4;n++){
+   const turn=(start+n)%4,q={...p,turn},[w,d]=dims(q)
+   const inset=planFit(asset,p) ? .5 : 0
+   for(let x=turn%2?inset:0;x<=N-w;x++)for(let z=turn%2?0:inset;z<=D-d;z++){
+    const r=(x+w/2-pt.x)**2+(z+d/2-pt.z)**2
+    if(r>=distance)continue
+    q.x=x;q.z=z
+    if(valid(q)){best={x,z,turn};distance=r}
+   }
+  }
+  if(best)Object.assign(p,best)
+  return
+ }
  const [w,h]=dims(p)
  const all=[]
  for(let x=0;x<=N-w;x+=.5)for(let z=0;z<=D-h;z+=.5)all.push({x,z,d:(x+w/2-pt.x)**2+(z+h/2-pt.z)**2})
@@ -197,7 +251,24 @@ function move(pt){
  if(!draft||v.solo)return
  if(pt)chooseCell(draft,pt)
  let [w,h]=dims(draft),ok=valid(draft,slot)
- if(ghost)put(ghost,draft)
+ if(ghost){
+  put(ghost,draft)
+  const child=v.assets.children[passengerOf(slot)]
+  if(child){
+   child.position.copy(ghost.position)
+   child.position.y+=data.get(draft.id).size[1]
+  }
+ }
+ const a=data.get(draft.id)
+ if(isAccessory(a))$('spec').textContent=tableOf(draft)?'Trên '+data.get(tableOf(draft).id).vi:'Đặt trên đất hoặc giữa bàn 1 × 1'
+ if(planSizes[a.key]){
+  $('spec').textContent=w+' × '+h+' ô · '+(planFit(a,draft)?'Bản vẽ Heyu':'Cỡ kho')
+  $('fitMode').textContent=planFit(a,draft)?'Đổi sang cỡ kho · '+a.dims.join(' × '):'Dùng tỷ lệ bản vẽ Heyu · '+planSizes[a.key].join(' × ')
+ }
+ if(crossing(a)){
+  const r=landing(a,draft,levels,surface)
+  $('spec').textContent=w+' × '+h+' ô · '+(r.ok?(a.mtype==='Cầu'?'Đủ hai bờ':'Lên '+r.delta*STEP+' ô'):r.hint)
+ }
  v.door.visible=isHome(draft)
  if(v.door.visible){
  const e=entry(draft)
@@ -208,7 +279,7 @@ function move(pt){
  v.marker.visible=true;v.marker.scale.set(w,1,h)
  v.marker.position.set(draft.x+w/2-N/2,.118+yOf(draft),draft.z+h/2-D/2)
  v.marker.material.color.set(ok?0x4ff6a0:0xff4451)
- $('ok').disabled=!ok;$('ok').querySelector('span').textContent=ok?(slot===-1?'Đặt':'Xác nhận'):!positionable(draft)?'Mặt nước':even(draft)?(isHome(draft)?'Kiểm tra cửa':items.some(q=>isHome(q)&&blocksDoor(q,draft,dims))?'Chắn cửa':'Trùng ô'):'Nền lệch'
+ $('ok').disabled=!ok;$('ok').querySelector('span').textContent=ok?(slot===-1?'Đặt':'Xác nhận'):!positionable(draft)?'Mặt nước':crossing(a)&&!landing(a,draft,levels,surface).ok?'Kiểm tra mép':even(draft)?(isHome(draft)?'Kiểm tra cửa':items.some(q=>isHome(q)&&blocksDoor(q,draft,dims))?'Chắn cửa':'Trùng ô'):planFit(a,draft)?'Kiểm tra mép':'Nền lệch'
  v.draw(true)
 }
 function exitPreview(){
@@ -222,6 +293,8 @@ function exitPreview(){
 function cancel(){
  wait++;exitPreview()
  if(slot>=0&&v.assets.children[slot])v.assets.children[slot].visible=true
+ const child=passengerOf(slot)
+ if(child>=0&&v.assets.children[child])put(v.assets.children[child],items[child])
  slot=-1;ghost?.removeFromParent();ghost=null;draft=null;v.marker.visible=false;v.door.visible=false;v.paint=false
  $('act').hidden=true;body.classList.remove('editing');list.querySelector('.active')?.classList.remove('active')
  notice('');v.draw(true)
@@ -244,6 +317,8 @@ async function pick(a,index=-1,clone=null){
  draft.id=a.id;draft.resident=a.resident
  if(index>=0)chooseCell(draft,mid)
  }
+ if(index<0&&planSizes[a.key]&&(!clone||clone.fit==='heyu'))draft.fit='heyu'
+ $('fitMode').hidden=!planSizes[a.key]
  if(clone?.style==='heyu')draft.style='heyu'
  if(index<0)nearest(draft,clone?{x:clone.x+1,z:clone.z+1}:{x:N/2+v.target.x,z:D/2+v.target.z+1.5})
  else v.assets.children[index].visible=false
@@ -279,9 +354,10 @@ function compare(){
  notice('')
  const a=data.get(draft.id)
  zoomBefore={target:v.target,az:v.az,el:v.el,zoom:v.zoom}
- v.solo=a;v.stage.visible=false;ghost.visible=false;v.marker.visible=false;v.door.visible=false
+ const measured={...a,dims:planFit(a,draft)||a.dims,size:assetSize(a,draft)}
+ v.solo=measured;v.stage.visible=false;ghost.visible=false;v.marker.visible=false;v.door.visible=false
  let main=ghost.clone();main.visible=true;main.position.set(0,0,0);main.rotation.set(0,0,0)
- v.focus.add(main);referenceCamera(a)
+ main.scale.y=1;v.focus.add(main);referenceCamera(measured)
  $('sourceImg').hidden=false;$('sourceImg').onerror=()=>{$('sourceImg').hidden=true;$('sourceLink').textContent='Ảnh chưa tải · Mở MuMu ↗'};$('sourceLink').textContent='Xem trên MuMu ↗'
  if(isHome(a)){
  $('sourceImg').src=a.preview;$('sourceLink').href=a.page;$('sourceLink').textContent='Hồ sơ trên Game8 ↗'
@@ -291,7 +367,7 @@ function compare(){
  $('sourceImg').src=a.preview;$('sourceLink').href='?map=shop';$('sourceLink').textContent='Mở tiệm và hai ảnh mẫu ↗'
  }else{$('sourceImg').src=base+a.photo;$('sourceLink').href=a.page}
  $('compare').querySelector('strong').textContent=a.site?'illusionn':isHome(a)?a.vi:a.id==='shop'?'Phố cũ':'MuMu'
- $('measure').textContent=(a.key||a.en)+' · '+a.mtype+' · '+label[a.level]+' · '+a.dims.join(' × ')+(a.foot?' ô tham khảo':' ô ước tính')
+ $('measure').textContent=(a.key||a.en)+' · '+a.mtype+' · '+label[a.level]+' · '+measured.dims.join(' × ')+(planFit(a,draft)?' ô · Heyu':a.foot?' ô tham khảo':' ô ước tính')
  $('download').hidden=!!a.site||isHome(a)||draft.style==='heyu'&&!a.revision
  $('compare').hidden=false;$('edit').hidden=true;$('preview').classList.add('on')
  v.draw(true)
@@ -335,11 +411,12 @@ materials.onchange=()=>{
 }
 for(let b of document.querySelectorAll('[data-tool]'))b.onclick=()=>{
  materials.value='';mode=b.dataset.tool;for(let q of document.querySelectorAll('[data-tool]'))q.classList.toggle('on',q===b)
- const hints={river:'Kéo vẽ sông. Nước nối qua hai tầng sẽ tạo thác.',lake:'Chấm hoặc kéo tạo hồ phẳng theo tầng của ô đầu.',dirt:'Tô đất nâu hoặc lấp nước bằng đất.',grass:'Phủ cỏ lên đất hoặc lấp nước.',up:'Kéo để nâng một tầng. Giữ Alt để xoay.',down:'Kéo để hạ một tầng. Thấp nhất là −4.',hill:'Tạo gò tròn. Cọ lớn cho đỉnh cao hơn.',flat:'Kéo từ ô mẫu để san về cùng độ cao.',level:'Chọn tầng từ −4 tới +8 rồi tô lên đảo.'}
+ const hints={river:'Kéo vẽ sông. Nước nối qua hai tầng sẽ tạo thác.',lake:'Chấm hoặc kéo tạo hồ phẳng theo tầng của ô đầu.',dirt:'Tô đất nâu hoặc lấp nước bằng đất.',grass:'Phủ cỏ lên đất hoặc lấp nước.',up:'Kéo để nâng ½ ô. Giữ Alt để xoay.',down:'Kéo để hạ ½ ô. Thấp nhất là −2 ô.',hill:'Tạo gò tròn. Cọ lớn cho đỉnh cao hơn.',flat:'Kéo từ ô mẫu để san về cùng độ cao.',level:'Chọn độ cao từ −2 đến +4 ô rồi tô lên đảo.'}
  $('earthHelp').textContent=hints[mode]
  if(['lake','hill'].includes(mode)&&+$('brush').value<3)$('brush').value='5'
  if(mode==='river'&&+$('brush').value>3)$('brush').value='1'
 }
+for(const o of $('height').options)o.textContent=(+o.value>0?'+':'')+(+o.value*STEP)+' ô'
 $('height').onchange=()=>document.querySelector('[data-tool=level]').click()
 $('brush').onchange=()=>{if(['lake','hill'].includes(mode)&&+$('brush').value<3)$('brush').value='3'}
 function terrainInput(e,begin=false){
@@ -347,15 +424,22 @@ function terrainInput(e,begin=false){
  if(!pt){v.relief.hover([]);v.draw();return}
  const i=Math.floor(pt.z)*N+Math.floor(pt.x),width=+$('brush').value,cells=brushCells(i,width,mode)
  if(begin){
- const groups=joinCells(items,dims)
+ const protectedItems=items.filter(p=>crossing(data.get(p.id))&&landing(data.get(p.id),p,levels,surface).ok)
+ const groups=joinCells(items.filter(p=>!protectedItems.includes(p)),dims)
  const blocked=new Set(items.filter(p=>!aquatic(p)).flatMap(under))
  for(const p of items.filter(isHome)){
  const union=[...new Set([...under(p),...entryCells(p)].flatMap(j=>groups[j]))]
  for(const j of union){groups[j]=union;blocked.add(j)}
  }
  stroke=paintStroke(levels,surface,groups,blocked,i,mode,width,+$('height').value)
+ stroke.protectedItems=protectedItems
  }
+ const old=stroke?.protectedItems.length?[stroke.H.slice(),stroke.S.slice()]:null
  const changed=stroke?.line(i)
+ if(changed&&old&&stroke.protectedItems.some(p=>!landing(data.get(p.id),p,stroke.H,stroke.S).ok)){
+  for(let j=0;j<stroke.H.length;j++){stroke.H[j]=old[0][j];stroke.S[j]=old[1][j]}
+  notice('Giữ nguyên hai đầu cầu và bậc thang',1500);return
+ }
  if(stroke?.skipped&&!stroke.warned){notice('Bỏ qua ô có vật phẩm trên cạn');stroke.warned=true}
  if(changed){
  if(!stroke.changed){remember();levels=stroke.H;surface=stroke.S;stroke.changed=true}
@@ -363,7 +447,7 @@ function terrainInput(e,begin=false){
  v.assets.children.forEach((r,j)=>{if(items[j])put(r,items[j])})
  $('undo').disabled=false;$('redo').disabled=true
  }
- $('altitude').textContent=grounds[surface[i]]+' · Cao '+levels[i]+' · '+(i%N+1)+', '+(Math.floor(i/N)+1)
+ $('altitude').textContent=grounds[surface[i]]+' · Cao '+levels[i]*STEP+' ô · '+(i%N+1)+', '+(Math.floor(i/N)+1)
  v.relief.hover(cells,levels,surface);v.draw(changed)
 }
 canvas.onpointerleave=()=>{if(earth){v.relief.hover([],levels);v.draw()}}
@@ -373,6 +457,8 @@ bind('ok',()=>{
  let next=items.slice(),isNew=slot<0
  const home=isHome(draft)
  const checkId=isNew?'new-'+Date.now()+'-'+Math.random().toString(36).slice(2):placedKey(items[slot],origin)
+ const child=passengerOf(slot)
+ if(child>=0)next[child]={...items[child],x:draft.x,z:draft.z,checkId:placedKey(items[child],origin)}
  next[isNew?next.length:slot]={...draft,checkId}
  update(next)
  notice(home?'Đã cập nhật nhà ở':isNew?'Đã đặt vật phẩm':'Đã cập nhật vị trí',1300)
@@ -383,7 +469,23 @@ bind('rot',()=>{if(!draft)return;let [w,h]=dims(draft)
  const point={x:draft.x+w/2,z:draft.z+h/2}
  draft.turn=(draft.turn+1)%4;move(point)})
 bind('ref',compare);bind('preview',compare)
-bind('download',()=>{if(draft)download(draft.id+'.glb','models/'+draft.id+'.glb?v=8')})
+bind('download',()=>{if(draft){const file=modelFile(data.get(draft.id),draft);download(file,'models/'+file+'?v=9')}})
+bind('fitMode',async()=>{
+ if(!draft||v.solo)return
+ const a=data.get(draft.id),[w,h]=dims(draft),pt={x:draft.x+w/2,z:draft.z+h/2},token=++wait
+ const next={...draft}
+ if(planFit(a,next))delete next.fit
+ else next.fit='heyu'
+ try{
+  const root=await model(a.id,next)
+  if(token!==wait||!draft)return
+  draft.fit=next.fit
+  ghost?.removeFromParent();ghost=root;v.scene.add(root)
+  chooseCell(draft,pt)
+  if(slot<0&&!valid(draft))nearest(draft,pt)
+  move()
+ }catch{notice('Không tải được cỡ mẫu đã chọn',2000)}
+})
 function menu(open){body.classList.toggle('collapsed',!open);body.classList.remove('expanded');$('more').hidden=true;$('filter').classList.remove('on')}
 bind('show',()=>{if(earth)setEarth(false);menu(true)});bind('hide',()=>menu(false))
 bind('tiles',()=>{body.classList.toggle('expanded');if(!body.classList.contains('expanded'))$('more').hidden=true})
@@ -403,7 +505,8 @@ function cards(){
  pic.loading='lazy';pic.alt='';pic.referrerPolicy='no-referrer'
  pic.onerror=()=>{pic.onerror=null;pic.src=url(a);size.textContent="3D · "+size.textContent}
  pic.src=online?base+a.photo:url(a);nm.textContent=a.vi
- size.textContent=(a.foot?'':'~')+a.dims.join('×')
+ size.textContent=planSizes[a.key]?planSizes[a.key].join('×'):(a.foot?'':'~')+a.dims.join('×')
+ if(planSizes[a.key])size.title='Bản vẽ Heyu · Cỡ kho '+a.dims.join('×')
  choose.className='itemPick';choose.setAttribute('aria-label','Đặt '+a.vi);choose.title='Đặt '+a.vi
  choose.append(pic,size);choose.onclick=()=>{pick(a);choose.blur()}
  nm.className='itemName';nm.title='Xem chi tiết · '+a.vi;nm.onclick=()=>inspect.details(infoFor(a))
@@ -415,7 +518,7 @@ function cards(){
 }
 function refresh(){
  const terms=norm($('q').value.trim()).split(/\s+/)
- visible=rows.filter(a=>(nature===(a.status==='nature'))&&(group===groups[0]||group===a.group)&&(!$('type').value||a.mtype===$('type').value)&&(!$('mode').value||a.status===$('mode').value)&&(!$('set').value||a.style===$('set').value)&&(!$('kind').value||a.level===$('kind').value||$('kind').value==='revised'&&a.revision||$('kind').value==='latest'&&a.revision===8)&&terms.every(q=>a.search.includes(q)))
+ visible=rows.filter(a=>(nature===(a.status==='nature'))&&(group===groups[0]||group===a.group)&&(!$('type').value||a.mtype===$('type').value)&&(!$('mode').value||a.status===$('mode').value)&&(!$('set').value||a.style===$('set').value)&&(!$('kind').value||a.level===$('kind').value||$('kind').value==='revised'&&a.revision||$('kind').value==='latest'&&a.revision===9||$('kind').value==='previous'&&previousDecor.includes(a.key))&&terms.every(q=>a.search.includes(q)))
  $('count').textContent=visible.length.toLocaleString('vi-VN')
  list.replaceChildren();list.scrollTop=list.scrollLeft=shown=0
  if(!visible.length)list.innerHTML='<small>Không có kết quả.</small>'
@@ -444,7 +547,7 @@ function filters(){
  $('set').options[0].text=nature?'Mọi giống':'Tất cả bộ'
  $('set').setAttribute('aria-label',nature?'Giống':'Bộ nội thất')
  $('mode').hidden=nature;$('kind').hidden=false
- for(const opt of $('kind').options)opt.hidden=nature?['latest','concept','hand'].includes(opt.value):opt.value==='bot'
+ for(const opt of $('kind').options)opt.hidden=nature?['previous','latest','concept','hand'].includes(opt.value):opt.value==='bot'
  
  for(let g of groups){let b=document.createElement('button');b.textContent=g;b.onclick=()=>{group=g;refresh();b.scrollIntoView({inline:'nearest',block:'nearest'})};$('groups').append(b)}
  for(let [id,k] of [['type','mtype'],['set','style']])for(let val of [...new Set(rows.filter(x=>(x.status==='nature')===nature).map(x=>x[k]))].sort((a,b)=>a.localeCompare(b,'vi')))$(id).add(new Option(val,val))
@@ -495,7 +598,7 @@ function validate(objects,H=levels,S=surface){
  if(!Array.isArray(S)||S.length!==N*D||!S.every(n=>Number.isInteger(n)&&n>=0&&n<=16))return false
  if(!Array.isArray(H)||H.length!==N*D||!H.every(n=>Number.isInteger(n)&&n>=MIN&&n<=MAX))return false
  if(!Array.isArray(objects)||objects.length>N*D*8)return false
- return objects.every(p=>p&&data.has(p.id))&&objects.every((p,i)=>[p.x,p.z].every(n=>Number.isFinite(n)&&Number.isInteger(2*n))&&[0,1,2,3].includes(p.turn)&&valid(p,i,objects,H,S))
+ return objects.every(p=>p&&data.has(p.id))&&objects.every((p,i)=>[p.x,p.z].every(n=>Number.isFinite(n)&&Number.isInteger(2*n))&&[0,1,2,3].includes(p.turn)&&valid(p,i,objects,H,S,true))
 }
 bind('save',()=>{
  try{localStorage.setItem(key,JSON.stringify(saveState()));notice('Đã lưu trên trình duyệt này')}
@@ -513,11 +616,11 @@ function showCounts(){
    const p=terrain?{x:i%N,z:Math.floor(i/N)}:items[i]
    const [w,d]=terrain?[1,1]:dims(p)
    const y=terrain?floorY(h,surface[i]):yOf(p)
-   const height=terrain?.04:Math.max(.12,data.get(p.id).size[1])
-   v.target.set(p.x+w/2-N/2,y+height/2,p.z+d/2-D/2)
+   const height=terrain?.04:Math.max(.12,assetSize(data.get(p.id),p)[1]*support(data.get(p.id),p,levels,surface).scaleY)
+   v.target.set(p.x+w/2-N/2,(terrain?y:v.assets.children[i]?.position.y??y)+height/2,p.z+d/2-D/2)
    v.zoom=Math.max(N,D)/16*Math.min(2.8,9/Math.max(w,d,height));v.az=.13;v.el=terrain?1.32:.8
    const box=new T.Box3().setFromCenterAndSize(v.target,new T.Vector3(w,height,d))
-   const text=(p.evidence==='near'?'Ước tính · ':'')+'X '+(p.x+1)+' · Y '+(p.z+1)+' · Cao '+h+' ô'
+   const text=(p.evidence==='near'?'Ước tính · ':'')+'X '+(p.x+1)+' · Y '+(p.z+1)+' · Cao '+h*STEP+' ô'
    return {text,remove:outline(v.scene,box,()=>v.draw())}
   }
  })
@@ -535,7 +638,12 @@ bind('files',()=>{
  option('Tải danh mục MuMu',()=>download('mumu-1376.json','catalog.json'))
  option('Chụp mô hình PNG',()=>{v.render();canvas.toBlob(b=>download('bo-tri.png',b))})
  option('Dựng nền trống',()=>{update([],flat(),flat());v.home()})
- option('San phẳng toàn đảo',()=>update(items,flat()))
+ option('San phẳng toàn đảo',()=>{
+  if(items.some(p=>data.get(p.id).mtype==='Đường Dốc')){
+   notice('Cần dời các dốc và bậc thang trước khi san phẳng toàn đảo.',3200);return
+  }
+  update(items,flat())
+ })
  option('Khôi phục khu vườn mẫu',()=>{update(initial(),hills(),flat());v.home()})
 })
 $('load').onchange=async e=>{
@@ -544,7 +652,7 @@ $('load').onchange=async e=>{
  e.target.value=''
 }
 bind('help',()=>{
- dialog('Cách bố trí','<p>Nhấp chuột phải vào vật trên đảo hoặc trong kho để xem ảnh và số lượng đã đặt. Bấm tên để xem chi tiết. Kéo chuột phải để dịch góc nhìn.</p><p>Chọn ảnh món rồi kéo hoặc chạm lên nền. Màu xanh cho biết có thể đặt. Màu đỏ báo vị trí đã bị chiếm. R xoay, Enter xác nhận, Esc hủy. Nền và vật phẩm nằm ở hai lớp.</p><p>Kéo khoảng trống để xoay. Giữ Alt để xoay khi đang đặt, Shift để dịch. Cuộn để thu phóng.</p><p>Chọn biểu tượng mắt để xem mẫu cạnh ảnh MuMu. Nhãn ~ là số ô ước tính. Mô hình minh họa dùng cho bố trí, hình dạng thực trong game có thể khác.</p><p>Đất &amp; nước cho phép nâng, hạ từ tầng −4 tới +8. Kéo vẽ sông, tạo hồ, gò đất, đổi đất và cỏ. Dùng Đặt tầng hoặc kéo san từ một ô mẫu. Hai ô nước liền kề chênh cao tạo thác. Cọ nước bỏ qua vật trên cạn. Các ô bên dưới cùng một vật sẽ được chỉnh cùng nhau. 270 mục thực vật gồm 24 mục tự nhiên, 93 màu hoa, 85 dạng nông sản và 68 màu Vua. Ảnh nông sản minh họa phần thu hoạch. 3D được dựng theo loại, kích thước ước tính.</p><p>1.106 mục nội thất từ MuMu gồm 953 món Cẩm Nang, 68 sự kiện, 18 Chỉ Gọi Thuyền và 67 ngoài Cẩm Nang. 482 số đo mặt bằng từ danh mục thứ hai trùng tên tiếng Anh, chưa xác minh trong game.</p>')
+ dialog('Cách bố trí','<p>Nhấp chuột phải vào vật trên đảo hoặc trong kho để xem ảnh và số lượng đã đặt. Bấm tên để xem chi tiết. Kéo chuột phải để dịch góc nhìn.</p><p>Chọn ảnh món rồi kéo hoặc chạm lên nền. Màu xanh cho biết có thể đặt. Màu đỏ báo vị trí đã bị chiếm. R xoay, Enter xác nhận, Esc hủy. Nền và vật phẩm nằm ở hai lớp.</p><p>Kéo khoảng trống để xoay. Giữ Alt để xoay khi đang đặt, Shift để dịch. Cuộn để thu phóng.</p><p>Chọn biểu tượng mắt để xem mẫu cạnh ảnh MuMu. Nhãn ~ là số ô ước tính. Mô hình minh họa dùng cho bố trí, hình dạng thực trong game có thể khác.</p><p>Mỗi lần nâng, hạ là ½ ô, từ −2 đến +4 ô. Cầu cần hai bờ ngang nhau. Đầu cao của thang Heyu lấn ½ ô vào vách cao 1 ô. Đặt ấm trà cúc trắng, lư hương hoặc chậu hoa giữa bàn đá, bàn gỗ vuông hoặc bàn trà Bóng Sen để xếp lên bàn. Kéo vẽ sông, tạo hồ, gò đất, đổi đất và cỏ. Dùng Đặt tầng hoặc kéo san từ một ô mẫu. Hai ô nước liền kề chênh cao tạo thác. Cọ nước bỏ qua vật trên cạn. Các ô bên dưới cùng một vật sẽ được chỉnh cùng nhau. 270 mục thực vật gồm 24 mục tự nhiên, 93 màu hoa, 85 dạng nông sản và 68 màu Vua. Ảnh nông sản minh họa phần thu hoạch. 3D được dựng theo loại, kích thước ước tính.</p><p>1.106 mục nội thất từ MuMu gồm 953 món Cẩm Nang, 68 sự kiện, 18 Chỉ Gọi Thuyền và 67 ngoài Cẩm Nang. 482 số đo mặt bằng từ danh mục thứ hai trùng tên tiếng Anh, chưa xác minh trong game.</p>')
  link('Cây tự nhiên · MuMu',base+'/vi/islands/materials/#plants')
  link('Hoa và cây trồng · MuMu',base+'/vi/planting/')
  link('Danh mục MuMu',base+'/vi/furniture/')
@@ -595,10 +703,10 @@ async function start(){
  let rank=a=>first.includes(a.id)?first.indexOf(a.id):a.level==='hand'?50:100
  rows.sort((a,b)=>rank(a)-rank(b))
  for(let a of rows){data.set(a.id,a);a.search=norm([a.vi,a.en,a.key,a.group,a.mtype,a.style,a.ref.replaceAll('-',' ')].join(' '))}
- if(query.get('shelf')==='latest'){
+ if(['latest','previous'].includes(query.get('shelf'))){
    nature=false;groups=decorGroups;group=groups[0]
    $('plants').classList.remove('on');$('decor').classList.add('on')
-   $('kind').value='latest';$('more').hidden=false;$('filter').classList.add('on')
+   $('kind').value=query.get('shelf');$('more').hidden=false;$('filter').classList.add('on')
    online=false;$('online').textContent='Hiện ảnh MuMu';$('photoMode').textContent='Mẫu 3D · trên máy';$('online').setAttribute('aria-pressed','false')
  }
  filters()
@@ -611,6 +719,9 @@ async function start(){
  if(['thanhkhe','illusionn','harumi','bietvien','glenn'].includes(template))setupCourtyard()
  if(!validate(items))throw Error('Mẫu đang có vật phẩm chồng ô')
  await draw()
+ if(template==='bietvien'&&query.get('view')==='heyu'){
+  $('walkHarumi').value='1';$('walkHarumi').onchange()
+ }
  if(items.some(isHome))homePreviews()
  notice('')
  const preview=rows.find(a=>a.key===query.get('preview'))

@@ -40,7 +40,7 @@ Bốn tầng 19 × 26 dựa trên 14 ảnh bạn cung cấp. Thiết kế iiYaov
 
 Trong **Bản đồ mới**, nhập hai cạnh nguyên từ 16 ô trở lên, tùy bộ nhớ trình duyệt. Kiểm tra tổng số ô rồi bấm **＋ New**. Mỗi đảo có một bản lưu độc lập. Bản JSON cũ mặc định là 16 × 16.
 
-Chọn **Đất & nước** rồi kéo để vẽ sông theo địa hình hoặc tạo hồ bằng cọ tròn. Mặt hồ lấy độ cao của ô đầu tiên. Nước chênh tầng tạo thác. Tô đất hoặc cỏ để lấp nước. Cọ nước bỏ qua đồ trên cạn. Có thể đặt cầu trên sông nếu các ô có cùng tầng. Dùng cọ **Gò đất** để đắp đồi, **Nâng**, **Hạ**, **San bằng** hoặc **Đặt tầng** để chỉnh từ −4 tới +8. Các ô dưới một công trình đổi độ cao cùng nhau. Giữ Alt để xoay, Shift để dịch. Ctrl+Z hoàn tác một nét và Ctrl+Y làm lại. **Lưu** giữ vật phẩm, địa hình và kích thước. **Dự án** cho phép xuất hoặc mở JSON.
+Chọn **Đất & nước** rồi kéo để vẽ sông theo địa hình hoặc tạo hồ bằng cọ tròn. Mặt hồ lấy độ cao của ô đầu tiên. Nước chênh tầng tạo thác. Tô đất hoặc cỏ để lấp nước. Cọ nước bỏ qua đồ trên cạn. Có thể đặt cầu trên sông nếu các ô có cùng tầng. Dùng cọ **Gò đất** để đắp đồi, **Nâng**, **Hạ**, **San bằng** hoặc **Đặt tầng** để chỉnh từ −2 tới +4 ô, mỗi bước ½ ô. Các ô dưới một công trình đổi độ cao cùng nhau. Giữ Alt để xoay, Shift để dịch. Ctrl+Z hoàn tác một nét và Ctrl+Y làm lại. **Lưu** giữ vật phẩm, địa hình và kích thước. **Dự án** cho phép xuất hoặc mở JSON.
 
 Bấm ảnh để đặt vật, R để xoay, Enter để xác nhận, Esc để hủy. Nhấp chuột phải vào vật hoặc thẻ trong kho để xem ảnh, tên và số lượng đã đặt. Bấm tên để xem chi tiết và các vị trí.
 
@@ -79,7 +79,14 @@ Chọn **Đối chiếu** trong illusionn để xem ảnh MuMu bên cạnh hình
 
 Hai đợt đã dựng lại tổng cộng 420 mẫu nội thất và 270 mẫu thực vật, gồm toàn bộ 83 mã của bản dựng illusionn. Ảnh gốc trên MuMu vẫn được ghi riêng với ảnh kết xuất cục bộ.
 
-[Mở 222 mẫu nội thất vừa dựng](http://127.0.0.1:4783/?map=illusionn&shelf=latest) hoặc chọn **Nội thất → Bộ lọc → Mới dựng · 222 món**. Chọn tên món để xem cặp ảnh. Nhóm này gồm 201 mẫu thay khối giữ chỗ, 11 biển báo và 10 cây cảnh trước đây trùng hình. Các mẫu mới được thiết kế theo tên, đặc điểm loại vật phẩm, bảng màu và kích thước lưu trong kho. Chưa kiểm chứng độ tương đồng 90% với từng ảnh MuMu.
+[Xem 57 mẫu vừa chỉnh](https://dexmangasite.github.io/petit-planet-web/?map=bietvien&shelf=latest) hoặc chọn **Nội thất → Bộ lọc → Mới dựng · 57 món**. Mẫu 3D được dựng lại theo 14 ảnh và bản vẽ Heyu. Các kích thước thiếu dữ liệu là ước tính.
+
+- Một đơn vị chiều cao trong `levels` bằng nửa ô. Từ tầng 1 lên tầng 2 là hai lần nâng. Tọa độ trong JSON bắt đầu từ 0 và vị trí đặt đồ có bước 0,5 ô.
+- Khi chọn cầu gỗ tếch, bậc đá hoài cổ, đình Mai, guồng nước hoặc thuyền con, ứng dụng mặc định dùng tỷ lệ Heyu cho món mới. Dùng nút **Đổi sang cỡ kho** nếu sân hẹp. Phiên bản này lưu thêm `fit: "heyu"`. Mẫu cũ giữ nguyên diện tích nếu chưa đổi. Cầu dài 7 ô vượt 6 ô nước. Bậc thang dài 3 ô có nửa ô trên bậc cao. Quy tắc đặt hai đầu cầu và đầu cao của dốc được đối chiếu với [hướng dẫn MuMu](https://mumu-petitplanet.com/vi/guide/tips/).
+- Đặt ấm trà cúc trắng, lư hương hoặc chậu hoa đúng giữa bàn đá, bàn gỗ vuông hoặc bàn trà Bóng Sen. Đồ trên bàn đi theo khi di chuyển bàn. Xóa bàn sẽ để món đó trên đất.
+- Để cập nhật mô hình, chạy `node build-heyu.mjs` rồi `node build-heyu-library.mjs`, sau đó chạy `npm run build` và `npm test`.
+
+[Mở bộ trang trí trước](http://127.0.0.1:4783/?map=illusionn&shelf=previous) hoặc chọn **Nội thất → Bộ lọc → Bộ trang trí · 222 món**. Chọn tên món để xem cặp ảnh. Nhóm này gồm 201 mẫu thay khối giữ chỗ, 11 biển báo và 10 cây cảnh trước đây trùng hình. Các mẫu mới được thiết kế theo tên, đặc điểm loại vật phẩm, bảng màu và kích thước lưu trong kho. Chưa kiểm chứng độ tương đồng 90% với từng ảnh MuMu.
 
 - [Cổng Vòm Hoa Hướng Dương](http://127.0.0.1:4783/?map=illusionn&preview=f3848) dùng mẫu 3 × 1. [Đèn Soda Pop-Pop](http://127.0.0.1:4783/?map=illusionn&preview=f4674) dùng mẫu 1 × 1.
 - Lệnh `python check-outlines.py` dùng NumPy và Pillow để so vùng hình chiếu của hai mẫu với đường bao đánh dấu thủ công trên ảnh tham chiếu. Hai vùng được căn giữa và thu phóng theo cạnh dài, sau đó tính diện tích giao chia diện tích hợp (IoU). Đây là phép kiểm tra gần đúng do đường viền được vẽ tay và dùng để chỉnh chính hai mẫu này. Không thể suy ra độ giống ở mặt sau, màu sắc hoặc toàn kho.

@@ -233,7 +233,8 @@ import {wet} from './terrain.js'
  assert.equal(rows.filter(t=>t.level==='bounds').length,0)
  const decor=new Set(JSON.parse(fs.readFileSync('decor-keys.json')))
  assert.equal(decor.size,222)
- const latest=rows.filter(t=>t.revision===8)
+ const latest=rows.filter(t=>decor.has(t.key))
+ assert(latest.every(t=>t.revision>=8))
  assert.equal(latest.length,222)
  const shapes=new Set()
  for(const t of latest){

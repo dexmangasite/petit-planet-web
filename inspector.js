@@ -4,7 +4,7 @@ const make=(tag,cls,text)=>{
  if(text!=null)el.textContent=text
  return el
 }
-const src=a=>a.preview||'thumbs/'+a.id+'.webp?v=8'
+const src=a=>a.preview||'thumbs/'+a.id+'.webp?v=9'
 const status={main:'Cẩm Nang',outside:'Ngoài Cẩm Nang',gacha:'Gọi Thuyền',event:'Sự kiện',nature:'Thực vật'}
 const closeButton=fn=>{
  const b=make('button','inspectClose','×')

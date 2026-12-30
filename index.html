@@ -13,10 +13,10 @@
 <div id="notice" role="status">Đang dựng khu vườn…</div>
 <div id="act" class="panel" hidden>
 <div class="row"><button id="ref" title="So với ảnh MuMu"><img id="miniSource" hidden alt="MuMu" referrerpolicy="no-referrer"><img id="mini" alt="3D"></button><div class="info"><button id="name" title="Xem chi tiết"></button><small id="spec"></small></div><button id="preview" title="Xem riêng và đối chiếu"><i i="ScanEye"></i></button><button id="cancel" title="Bỏ chọn"><i i="X"></i></button></div>
-<div id="edit" class="row"><button id="rot" title="Xoay 90°"><i i="RotateCw"></i>Xoay</button><button id="copy" title="Nhân bản"><i i="Copy"></i></button><button id="remove" title="Xóa"><i i="Trash2"></i></button><button class="primary" id="ok"><i i="Check"></i><span>Đặt</span></button></div>
+<button id="fitMode" class="soft" hidden>Dùng tỷ lệ bản vẽ Heyu</button><div id="edit" class="row"><button id="rot" title="Xoay 90°"><i i="RotateCw"></i>Xoay</button><button id="copy" title="Nhân bản"><i i="Copy"></i></button><button id="remove" title="Xóa"><i i="Trash2"></i></button><button class="primary" id="ok"><i i="Check"></i><span>Đặt</span></button></div>
 </div>
 <div id="earth" class="panel" hidden>
-<div class="row"><b>Địa hình</b><small id="altitude">Tầng −4 đến +8</small><button id="earthClose" title="Đóng địa hình"><i i="X"></i></button></div>
+<div class="row"><b>Địa hình</b><small id="altitude">Cao −2 đến +4 ô</small><button id="earthClose" title="Đóng địa hình"><i i="X"></i></button></div>
 <div class="terrainTools">
 <button data-tool="river">Sông</button><button data-tool="lake">Hồ</button><button data-tool="dirt">Đất</button><button data-tool="grass">Cỏ</button>
 <button class="on" data-tool="up">Nâng</button><button data-tool="down">Hạ</button><button data-tool="hill">Gò đất</button><button data-tool="flat">San bằng</button></div>
@@ -32,7 +32,7 @@
 <div class="row" id="groups"></div>
 <div id="more" hidden><select id="type" aria-label="Nhóm nhỏ"><option value="">Mọi loại</option></select><select id="set" aria-label="Bộ nội thất"><option value="">Tất cả bộ</option></select>
 <select id="mode" aria-label="Nguồn"><option value="">Mọi nguồn</option><option value="main">Cẩm Nang</option><option value="event">Sự kiện</option><option value="gacha">Chỉ Gọi Thuyền</option><option value="outside">Ngoài Cẩm Nang</option></select>
-<select id="kind" aria-label="Mức chi tiết"><option value="">Mọi mẫu</option><option value="hand">Dựng riêng</option><option value="concept">Theo loại</option><option value="latest">Mới dựng · 222 món</option></select>
+<select id="kind" aria-label="Mức chi tiết"><option value="">Mọi mẫu</option><option value="hand">Dựng riêng</option><option value="concept">Theo loại</option><option value="previous">Bộ trang trí · 222 món</option><option value="latest">Mới dựng · 57 món</option></select>
 <button id="clear">Xóa bộ lọc</button></div>
 <div id="list"></div>
 <div class="row tail"><small id="photoMode">Ảnh MuMu · trực tuyến</small><button id="online" aria-pressed="true">Hiện mẫu 3D</button></div>

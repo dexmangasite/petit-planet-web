@@ -4,7 +4,7 @@ import * as T from 'three'
 const winter=[['#f3f8f4','#f1f7f2'],['#ffdfb6','#ffe2bb'],['#7b888c','#7d898e'],
  ['#d48762','#e8a278'],['#d2c4b6','#e0d3c3'],['#bb813e','#ca9246'],['#a46e50','#ab7659'],
  ['#d9aa78','#edc494'],['#f8d9ba','#f2d0ad'],['#ebe1cd','#e8ddc7'],['#c0d6d6','#d6eeed'],['#b98353','#bd8858'],['#902e42','#992f42']]
-export const STEP=.54,MAX=8,MIN=-4
+export const STEP=.5,MAX=8,MIN=-4
 export const flat=()=>Array(N*D).fill(0)
 export const hills=()=>flat().map((_,i)=>{
  let x=i%N,z=Math.floor(i/N)

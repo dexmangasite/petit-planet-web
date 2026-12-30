@@ -261,7 +261,7 @@ function page(){
 $('blueprints').onclick=async()=>{docs??=await fetch('inventory.json').then(r=>r.json());page();modal.showModal()}
 $('export').onclick=()=>{
  $('hTitle').textContent='Tải về'
- book.innerHTML='<a href="models/heyu.glb" download="Nha-cua-Heyu.glb">Mô hình đầy đủ · GLB</a><a href="manifest.json" download="Heyu-19x26.json">Cao độ, sông hồ và vị trí · JSON</a><button id="shot">Lưu góc đang xem · PNG</button><p>Thiết kế iiYaovo · Bản phân tích syaorandesu. Dựng lại từ 14 ảnh bạn cung cấp.</p>'
+ book.innerHTML='<a href="models/heyu.glb?v=3" download="Nha-cua-Heyu.glb">Mô hình đầy đủ · GLB</a><a href="manifest.json" download="Heyu-19x26.json">Cao độ, sông hồ và vị trí · JSON</a><button id="shot">Lưu góc đang xem · PNG</button><p>Thiết kế iiYaovo · Bản phân tích syaorandesu. Dựng lại từ 14 ảnh bạn cung cấp.</p>'
  $('shot').onclick=()=>{renderer.render(scene,cam);let a=document.createElement('a');a.download='Heyu.png';a.href=canvas.toDataURL();a.click();modal.close()}
  let exportEdited=document.createElement('button');exportEdited.textContent='GLB theo bố trí hiện tại'
  exportEdited.onclick=async()=>{
@@ -279,7 +279,7 @@ $('export').onclick=()=>{
 }
 window.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if(e.key==='Escape'){unmark();togglePanel(false);draw()}})
 view()
-new GLTFLoader().load('models/heyu.glb?v=2',g=>{
+new GLTFLoader().load('models/heyu.glb?v=3',g=>{
  model=g.scene.children[0];model.traverse(m=>{if(m.isMesh)m.receiveShadow=m.castShadow=true})
  defaults.set('original',layout())
  try{restore(JSON.parse(localStorage.getItem(saveKey)))}catch{}

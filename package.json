@@ -6,7 +6,7 @@
   "scripts": {
     "build": "esbuild entry.js --bundle --minify --outfile=app.js",
     "start": "node server.cjs",
-    "test": "node check-tracking.mjs && node check.mjs && node build-harumi.mjs --check && node build-bietvien.mjs --check && node build-glenn.mjs --check",
+    "test": "node check-placement.mjs && node check-tracking.mjs && node check.mjs && node build-harumi.mjs --check && node build-bietvien.mjs --check && node build-glenn.mjs --check",
     "lint": "eslint .",
     "typecheck": "tsc -p jsconfig.json"
   },

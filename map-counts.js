@@ -1,3 +1,5 @@
+import {levelAt} from './placement.js'
+import {STEP} from './terrain.js'
 import {placedKey,trackRow,stopTracking} from './tracking.js'
 import {isHome} from './housing.js'
 const fmt=n=>n.toLocaleString('vi-VN')
@@ -6,7 +8,7 @@ export function inventory(items,data,levels,surface,width){
  for(const [i,p] of items.entries()){
   const a=data.get(p.id)
   const group=isHome(a)?'Nhà ở':a.site||a.id==='shop'||['Cầu','Đường Dốc','Kiến Trúc Cảnh Quan'].includes(a.mtype)?'Công trình':a.status==='nature'?'Cây và hoa':'Nội thất'
-  const h=levels[Math.floor(p.z)*width+Math.floor(p.x)]
+  const h=levelAt(a,p,levels,width)
   all.push({id:a.id,name:a.vi,code:a.key||a.id,group,sub:a.group||a.mtype||group,a,i,h})
  }
  for(let i=0;i<surface.length;i++)ground.push({i,id:surface[i],group:'Mặt nền',h:levels[i]})
@@ -30,7 +32,7 @@ export function summarize(records,height='',group='',search=''){
 }
 export function countsCSV(rows){
  const table=[['Tên','Mã','Nhóm','Loại','Số lượng','Đơn vị','Theo cao độ (ô × số lượng)']]
- for(const r of rows)table.push([r.name,r.code,r.group,r.sub,r.count,r.a?'món':'ô',[...r.at].map(([h,n])=>h+' × '+n).join(' / ')])
+ for(const r of rows)table.push([r.name,r.code,r.group,r.sub,r.count,r.a?'món':'ô',[...r.at].map(([h,n])=>h*STEP+' × '+n).join(' / ')])
  return '\uFEFF'+table.map(row=>row.map(cell=>'"'+String(cell).replaceAll('"','""')+'"').join(',')).join('\r\n')
 }
 export function openCounts({store,origin,items,data,levels,surface,width,grounds,details,focus,download,url}){
@@ -48,7 +50,7 @@ export function openCounts({store,origin,items,data,levels,surface,width,grounds
  q('.cntHead small').textContent=fmt(all.length)+' món · '+fmt(new Set(all.map(x=>x.id)).size)+' loại · '+fmt(surface.length)+' ô nền'
  q('.cntHead button').onclick=()=>d.close()
  d.onclose=()=>{if(!d.open)d.remove()}
- for(const h of heights)select.add(new Option('Cao '+h+' ô',String(h)))
+ for(const h of heights)select.add(new Option('Cao '+h*STEP+' ô',String(h)))
  const pages=['','Nội thất','Cây và hoa','Nhà ở','Công trình','Mặt nền']
  let group='',shown=[]
  for(const value of pages){

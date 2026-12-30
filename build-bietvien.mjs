@@ -13,7 +13,8 @@ const H=source.levels.slice(),S=source.surface.slice()
 const assets=[...read('catalog.json'),...homes]
 const byId=new Map(assets.map(a=>[a.id,a])),keys=new Map(assets.map(a=>[a.key||a.id,a]))
 const ix=(x,z)=>x+64*z
-const size=p=>p.turn%2?[...byId.get(p.id).dims].reverse():byId.get(p.id).dims
+import {footprint,landing,onTable} from './placement.js'
+const size=p=>footprint(byId.get(p.id),p)
 const cells=p=>slots(p,size(p))
 const records=[],used=new Map(),lanes=new Set(),steps=new Map()
 function rect(x,z,w,d,fn){
@@ -33,20 +34,21 @@ rect(45,0,19,26,(i,x,z)=>{
  H[i]=2+2*height(x-44,z+1)
  S[i]=!kind?0:kind>=3?3:2
 })
-// Four-cell library bridge, with stone abutments on both banks.
-rect(49,22,6,2,(i,x)=>{S[i]=x===49||x===54?8:2})
+// Keep all six river cells open. The deck bears half a cell on each bank.
 function place(p){
  const a=byId.get(p.id),[w,d]=size(p),foot=cells(p)
  assert(p.x>=0&&p.z>=0&&p.x+w<=64&&p.z+d<=64&&[0,1,2,3].includes(p.turn),p.id)
  const stair=a.mtype==='Đường Dốc',bridge=a.mtype==='Cầu'
+ const fit=p.fit==='heyu'&&(stair||bridge)?landing(a,p,H,S):null
+ if(fit)assert(fit.ok,'landing '+a.key+' '+[p.x,p.z])
  for(const i of foot){
   const pos=[a.key||p.id,i%64,Math.floor(i/64)].join(' ')
   assert(!used.has(i),pos+' on '+used.get(i)?.id)
-  assert.equal(H[i],H[foot[0]],pos+' uneven')
+  if(!fit)assert.equal(H[i],H[foot[0]],pos+' uneven')
   assert(!wet(S[i])||bridge||a.key==='f4156',pos+' shore')
   used.set(i,p)
   if(!a.layer||stair||bridge)lanes.add(i)
-  if(stair&&(p.turn===2?Math.floor(i/64)===p.z:i%64===p.x)){
+  if(stair&&(p.turn===2?Math.floor(i/64)===Math.ceil(p.z):i%64===Math.ceil(p.x))){
    const jump=p.turn===2?64:1
    assert.equal(H[i-jump]-H[i],2,pos+' landing')
    steps.set(i,jump)
@@ -56,10 +58,10 @@ function place(p){
 }
 keep.forEach(place)
 for(let i=0;i<S.length;i++)if(S[i]===1&&!used.has(i))lanes.add(i)
-function add(k,x,z,turn=0){
+function add(k,x,z,turn=0,fit=undefined){
  const a=keys.get(k)
  assert(a,k)
- place({id:a.id,x,z,turn,...(a.resident?{resident:a.resident,...(k==='house-heyu'?{style:'heyu'}:{})}:heyuParts[k]!==undefined?{style:'heyu'}:{})})
+ place({id:a.id,x,z,turn,...(fit?{fit}:{}),...(a.resident?{resident:a.resident,...(k==='house-heyu'?{style:'heyu'}:{})}:heyuParts[k]!==undefined?{style:'heyu'}:{})})
 }
 function set(k,pts){for(const [x,z,t] of pts)add(k,x,z,t)}
 function row(k,x,z,n,t=0){for(let i=0;i<n;i++)add(k,x+(t%2?0:i),z+(t%2?i:0),t)}
@@ -98,39 +100,39 @@ path(54,10,5,1,12);path(57,9,2,1,12);path(53,11,1,2);path(53,8,1,3)
 set(rock,[[48,10],[49,9],[50,9],[51,10],[52,11],[52,12],[51,13],[48,13],[47,12],[47,11]])
 set('f4437',[[48,9],[52,10],[50,13]])
 set(white,[[47,10],[47,9],[52,13],[59,4]])
-add('f3911',55,11,3)
+add('f3911',54.5,11,3,'heyu');path(58,11,1,2)
 // East pavilion, reading alcove, rock garden and island lounge.
 tile(59,11,4,8);tile(55,13,4,4);tile(58,17,1,2)
-path(59,11,2,9,12);path(53,15,7,1);path(58,16,1,3)
-add('f4505',61,11)
-set('f5399',[[51,15],[62,14,3],[62,16,3]])
+path(59,15,2,5,12);path(58,13,1,2);path(53,15,7,1)
+add('f4505',59,11,0,'heyu')
+set('f5399',[[51,15],[62,15,3],[62,17,3]])
 set('f5395',[[51,14]])
 add('f4176',53,14);add('f4485',53,16);add('f4170',63,15,3)
 set('f5460',[[63,14,3],[63,17,3]])
 set('f4973',[[63,11,1],[63,12,1],[63,13,1],[63,18,1],[63,19,1]])
 add('f4979',54,16);add('f4965',55,13)
-set(lamp,[[50,15],[58,13],[61,13],[58,19],[61,19]])
-add('f4152',61,14);add('f5397',61,16);add('f5392',61,17)
-set('f4987',[[56,19],[61,18]])
+set(lamp,[[50,15],[58,17],[57,13],[58,19],[61,18]])
+add('f4152',58,16);add('f5397',61,16);add('f5392',61,17)
+set('f4987',[[56,19],[61,19]])
 set(rock,[[55,16],[56,16],[54,17],[54,18],[55,19]])
 set('f4437',[[57,16],[50,14],[46,16]])
-set(pot,[[61,15],[57,14],[57,13]])
+set(pot,[[61,15],[57,14],[58,18]])
 
 set('f4985',[[54,14],[47,17],[45,17]])
 set(bamboo,[[45,14]])
 set(white,[[45,16],[46,17]])
 // Waterwheel, skiff, teak bridge and the front tea court.
-add('f3911',59,20,2)
-add('f4138',50,22,1);add('f4156',50,24)
-add('f5509',46,19);row('f4973',45,19,3,1)
-set('f4158',[[48,19],[54,19]])
-tile(55,21,8,4);path(48,22,2,2);path(54,22,5,2);path(58,23,1,2)
+add('f3911',59,19.5,2,'heyu')
+add('f4138',48.5,22,1,'heyu');add('f4156',50,24,0,'heyu')
+add('f5509',46,19,0,'heyu');row('f4973',45,19,3,1)
+set('f4158',[[47,18],[54,19]])
+tile(55,21,8,4);path(48,22,1,2);path(55,22,4,2);path(58,23,3,1);path(58,24,1,1)
 path(58,24,3,1,12);path(60,25,1,1,12);path(59,26,2,3,12)
 path(48,24,1,5);path(48,27,12,1)
 row('f4973',63,20,6,1);add('f4973',62,25);row('f4973',57,25,2);add('f4975',59,25)
 row(rail,55,25,2);add('f5395',55,24);add('f4979',55,21)
 add('f4164',56,21,1);add('f5397',57,21);add('f4168',58,21)
-set(lamp,[[48,21],[55,20],[58,26],[61,26],[47,24],[57,24]])
+set(lamp,[[46,18],[55,20],[58,26],[61,26],[47,24],[57,24]])
 add(pine,61,21);set(lotus,[[61,23],[58,20],[56,20]])
 set(bush,[[62,23],[62,24],[45,22],[46,23],[47,25]])
 set(pink,[[45,24],[61,27]])
@@ -207,19 +209,31 @@ set('f5292',[[3,61],[12,61],[6,58],[9,58]])
 set(blush,[[4,58],[10,58],[11,58],[3,60],[12,60]])
 set(white,[[3,59],[12,59],[3,62],[12,62],[7,63],[8,63]])
 // Blossom hedges behind the upper lounge and the landing of the waterwheel.
-set(bush,[[46,4],[47,4],[50,4],[51,4],[53,4],[55,3],[58,3],[46,18],[45,18],[61,9]])
+set(bush,[[46,4],[47,4],[50,4],[51,4],[53,4],[55,3],[58,3],[45,18],[61,9]])
 set(white,[[48,4],[52,4],[56,3],[57,3],[45,7],[45,10],[45,12],[44,17],[48,18]])
-set(blush,[[49,4],[59,3],[45,8],[45,9],[45,11],[45,13],[47,18],[48,20],[46,22],[47,22]])
+set(blush,[[49,4],[59,3],[45,8],[45,9],[45,11],[45,13],[46,22],[47,22]])
 set('f4437',[[45,5],[46,13],[61,10],[62,10]])
 set('f4287',[[45,26],[45,28],[63,27]])
 set('f4798',[[44,26],[44,27],[44,28],[45,27]])
+add(blush,45,23);add(blush,61,24);add(bush,57,20)
 set(white,[[46,26],[46,28],[47,28],[47,26]])
-set('gardenia-bush',[[46,27],[61,20],[62,20],[62,19]])
+set('gardenia-bush',[[46,27],[61,20],[62,20],[47,23]])
 // Extra planting along the water and at the entry to the two new courtyards.
 for(const x of [44,45,50,51,54,55,56,57,60,61,62,63]){
  const i=ix(x,31)
  if(!used.has(i)&&!lanes.has(i))add(x%2?blush:white,x,31)
 }
+
+// Reference placements sit on a supporting surface, not on the ground.
+function garnish(key,x,z){
+ const host=used.get(ix(x,z)),p={id:keys.get(key).id,x,z,turn:0}
+ assert(host&&onTable(p,host,byId))
+ assert(!records.some(q=>q!==host&&q.x===x&&q.z===z))
+ records.push(p)
+}
+garnish('f4056',54,16)
+garnish('f3553',55,21)
+garnish('f4056',52,7)
 
 // Only the central opening of the arched gate is walkable.
 const map=splitMap(records,H,S)
@@ -240,13 +254,13 @@ for(const i of queue)for(const j of [i+1,i-1,i+64,i-64]){
 }
 const disconnected=[...lanes].filter(i=>!seen.has(i))
 assert(!disconnected.length,'isolated '+disconnected.slice(0,20).map(i=>[i%64,Math.floor(i/64)].join(',')).join(' '))
-for(const [i,j] of steps)assert(seen.has(i-j)&&seen.has(i+4*j),'stair '+[i%64,Math.floor(i/64)])
+for(const [i,j] of steps)assert(seen.has(i-j)&&seen.has(i+(used.get(i)?.fit?3:4)*j),'stair '+[i%64,Math.floor(i/64)])
 for(const p of map.houses){
  assert(doorOK(p,H,S)&&entryCells(p).every(i=>seen.has(i)),p.id)
  for(const q of records)if(p!==q&&byId.get(q.id).layer)assert(!blocksDoor(p,q,size),p.id+' / '+q.id)
 }
 assert.equal(map.houses.find(p=>p.id==='house-heyu')?.style,'heyu')
-for(const [x,z] of [[53,15],[59,13],[48,23],[18,34],[47,33],[58,33],[31,48],[7,61],[49,62]])assert(seen.has(ix(x,z)))
+for(const [x,z] of [[53,15],[59,15],[48,23],[18,34],[47,33],[58,33],[31,48],[7,61],[49,62]])assert(seen.has(ix(x,z)))
 const inv=inventory(records,byId,H,S,64)
 console.log({placed:records.length,retained:keep.length,types:summarize(inv.all).length,
  groups:inv.all.reduce((result,r)=>{result[r.group]=(result[r.group]||0)+1;return result},{}),

@@ -12,11 +12,11 @@ Bản đồ 64 × 64 ô. Từ sân viện có thể theo bậc đá qua quảng 
 | Hồ và đường ven nước | 768 | 18,8% |
 | Ruộng vườn | 516 | 12,6% |
 
-Đất cao +4 có 498 ô, đất trung +2 có 1736 ô, đất thấp 0 có 1862 ô. Diện tích mỗi khu đã gồm đường và mặt nước bên trong. Tổng cộng 415 ô nước, 908 ô giao thông kể cả cầu và bậc thang. Bốn cầu, sáu thang, năm hiên nhà đều thông với quảng trường.
+Đất cao +2 ô có 498 ô, đất trung +1 ô có 1736 ô, đất thấp 0 có 1862 ô. Diện tích mỗi khu đã gồm đường và mặt nước bên trong. Tổng cộng 420 ô nước, 908 ô giao thông kể cả cầu và bậc thang. Bốn cầu, sáu thang, năm hiên nhà đều thông với quảng trường.
 
 ## Dữ liệu
 
-Mở **Bản đồ mới → Vườn Thanh Khê** hoặc vào **Dự án → Mở bố trí JSON** và chọn Vuon-Thanh-Khe.json. Hai mảng levels và surface đều có 4.096 phần tử theo hàng. Tại ô (x, z) tính từ 0 ở góc trái phía sau, chỉ số là 64 × z + x. levels là tầng đất. Trong surface, 0 chỉ cỏ, 1 chỉ đất, 2 chỉ sông, 3 chỉ hồ. Nhà ở thuộc mảng houses. resident ghi chủ nhà và id chọn mẫu nhà trong housing.js. Mỗi phần tử items ghi id tài nguyên, x, z góc đầu và turn là số lần xoay 90°. Tầng của vật lấy từ ô đất bên dưới.
+Mở **Bản đồ mới → Vườn Thanh Khê** hoặc vào **Dự án → Mở bố trí JSON** và chọn Vuon-Thanh-Khe.json. Hai mảng levels và surface đều có 4.096 phần tử theo hàng. Tại ô (x, z) tính từ 0 ở góc trái phía sau, chỉ số là 64 × z + x. Mỗi đơn vị trong levels là nửa ô chiều cao. Trong surface, 0 chỉ cỏ, 1 chỉ đất, 2 chỉ sông, 3 chỉ hồ. Nhà ở thuộc mảng houses. resident ghi chủ nhà và id chọn mẫu nhà trong housing.js. Mỗi phần tử items ghi id tài nguyên, x, z góc đầu và turn là số lần xoay 90°. Tầng của vật lấy từ ô đất bên dưới.
 
 ## Danh mục ngoài 5 nhà ở gồm 1168 vị trí, 67 mã có sẵn
 

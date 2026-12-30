@@ -22,7 +22,7 @@ function exterior(geo,resident){
 export async function fromHeyu(loader,a,p){
  const original=p.id==='house-heyu'&&p.style==='heyu'
  if(isHome(p)&&!original&&designs[p.resident]?.[7]!==0)return cottage(a)
- if(!source)source=loader.loadAsync('models/heyu.glb').then(r=>r.scene.children[0]).catch(e=>{source=null;throw e})
+ if(!source)source=loader.loadAsync('models/heyu.glb?v=3').then(r=>r.scene.children[0]).catch(e=>{source=null;throw e})
  const scene=await source
  const raw=isHome(p)?scene.getObjectByName('T3_house'):scene.children.find(m=>m.userData.code===heyuParts[a.key])
  if(!raw)throw Error('Không tìm thấy '+a.vi)
